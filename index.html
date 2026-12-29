@@ -220,7 +220,7 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
   <header class="top">
     <div class="brand">
       <h1>Sermon Slide Builder</h1>
-      <span class="ver" id="appVersion">Version 1.18.1</span>
+      <span class="ver" id="appVersion">Version 1.19</span>
     </div>
     <div class="bar">
       <label class="field-inline" for="sermonDate">Sunday <input type="date" id="sermonDate"></label>
@@ -253,7 +253,7 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
       <div class="pane-head"><h2 id="notesH">Notes from the speaker</h2><span class="status" id="notesStatus"></span><button class="btn ghost sm" id="clearNotes" type="button">Clear</button></div>
       <textarea id="notes" spellcheck="false" placeholder="Paste the text message here…"></textarea>
       <div class="notes-foot">
-        <p class="hint">Paste the text message here. The slides build as you paste or edit.</p>
+        <p class="hint">Paste the text message, or copy the whole Teaching item from Planning Center, title line and all. The slides build as you paste.</p>
       </div>
     </section>
 
@@ -552,7 +552,7 @@ ARE YOU WILLING TO STEP IN?`;
 
 let settings={map:Object.assign({},DEFAULT_MAP)};
 let sermon=null;
-const APP_VERSION='1.18';
+const APP_VERSION='1.19';
 let openId=null;
 const openPaste=new Set();
 
@@ -820,9 +820,14 @@ function labelKind(lbl){
   if(/(statement|quote|idea|truth|thought|takeaway|bottom line|question|application|challenge|declaration|summary|theme|big idea)s?$/.test(l))return 'statement';
   return null;
 }
+const MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
+const PCO_TITLE_RE=/^((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s*\d{4})\s*[_–—-]\s*(\S.*)$/i;
+function isoFromLong(t){const m=t.match(/^(\w+)\s+(\d{1,2}),\s*(\d{4})$/);if(!m)return '';const mo=MONTHS.indexOf(m[1].toLowerCase());if(mo<0)return '';
+  return m[3]+'-'+String(mo+1).padStart(2,'0')+'-'+String(+m[2]).padStart(2,'0')}
+function sameText(t){return noEndPeriod(unquote(t||'')).toLowerCase().replace(/[’']/g,"'").replace(/\s+/g,' ').trim()}
 function parseNotes(raw){
   const lines=raw.replace(/\r/g,'').split('\n').map(l=>oneChapter(l.replace(/[ \t]/g,' ').replace(/ {2,}/g,' ').trim()));
-  const out=[mk('logo')];let mode=null,closing=false,hasTitle=false,pendingNum=0;
+  const out=[mk('logo')];let mode=null,closing=false,hasTitle=false,plainTitle=false,pendingNum=0,pcoTitle='',pcoSeries=false,firstLine=true;
   const add=(t,o)=>out.push(mk(t,o));
   const keyVerse=s=>{
     const m=s.match(REF_RE);
@@ -833,6 +838,10 @@ function parseNotes(raw){
   };
   for(const line of lines){
     if(!line)continue;
+    // Copied from Planning Center: the item's title line "December 20, 2026 _ When Love Changes Everything"
+    // gives the Sunday date and the sermon title.
+    if(firstLine){firstLine=false;const pm=line.match(PCO_TITLE_RE);
+      if(pm){const iso=isoFromLong(pm[1]);if(iso){out.date=iso;add('title',{text:unquote(pm[2])});hasTitle=true;pcoTitle=sameText(pm[2]);pcoSeries=true;continue}}}
     const bullet=BULLET.test(line);const starred=/^\*/.test(line);const b=line.replace(BULLET,'').replace(/\*+$/,'').trim();if(!b)continue;
     let m;
     if(/^closing(\s+slide)?\s*:?\s*$/i.test(b)){closing=true;mode=null;continue}
@@ -846,8 +855,11 @@ function parseNotes(raw){
       if(kind==='statement'){if(rest){add('statement',{text:unquote(rest)});mode=null}else mode='statement';continue}
       // "Series: Contend" is its own slide, labeled Series; it is not the sermon title.
       if(kind==='series'){if(rest)add('series',{text:b});continue}
+      if(kind==='title'&&pcoTitle&&sameText(rest)===pcoTitle)continue;
       if(kind==='title'){if(rest){add('title',{text:unquote(rest)});hasTitle=true;mode=null}else mode='title';continue}
       if(kind==='point'){const n=(lm[1].match(/\d+/)||[])[0]||romanToNum((lm[1].match(/\b([IVXL]+)$/)||[])[1]||'')||undefined;if(rest){add('point',{text:unquote(rest),num:n?+n:0});mode=null}else{mode='point';pendingNum=n?+n:0}continue}
+      // "Scripture: John 1:1-14; John 3:16-17": every reference on the line gets its own slide.
+      if(kind==='scripture'){const pr=peelRefs(rest);if(pr.refs.length>1&&!pr.text){for(const r of pr.refs){if(r.trans&&!sermon.transSet){sermon.trans=r.trans;sermon.transSet=true}add('scripture',{ref:r.ref,trans:r.trans})}mode=null;continue}}
       if(kind==='scripture'&&REF_RE.test(rest)&&/\d/.test(rest)){
         const rm=rest.match(REF_RE);let after=rest.slice(rm[0].length);
         const tm=after.match(/^\s*\(([A-Z]{2,6})\)/);if(tm)after=after.slice(tm[0].length);
@@ -864,7 +876,15 @@ function parseNotes(raw){
     // A line that is only a Bible reference, e.g. "Numbers 32:1-15, 31-33", is a scripture reading.
     // A line that is only Bible references ("Numbers 32:1-15, 31-33" or "Jude 17-20; Colossians 2:6-7") is scripture.
     {const pr=peelRefs(b);if(pr.refs.length&&!pr.text){for(const r of pr.refs){if(r.trans&&!sermon.transSet){sermon.trans=r.trans;sermon.transSet=true}add('scripture',{ref:r.ref,trans:r.trans})}mode=null;continue}}
-    if(!hasTitle){add('title',{text:b});hasTitle=true;continue}
+    if(pcoTitle&&sameText(b)===pcoTitle){pcoSeries=false;continue}
+    if(pcoSeries&&out.length===2&&!bullet&&!starred&&!isCaps(b)&&b.length<80&&!/[.!?]$/.test(b)){out.splice(1,0,mk('series',{text:unquote(b)}));pcoSeries=false;continue}
+    pcoSeries=false;
+    if(!hasTitle){add('title',{text:b});hasTitle=true;plainTitle=true;continue}
+    // Two plain lines at the top ("When Heaven Came Down" / "When Love Changes Everything"):
+    // the first is the series, the second is the sermon title.
+    if(plainTitle&&out.length===2&&out[1].type==='title'&&!bullet&&!starred&&!isCaps(b)&&b.length<80&&!/[.!?]$/.test(b.replace(/[”"’']+$/,'')||'x')){
+      out[1]=mk('series',{text:out[1].text});add('title',{text:unquote(b)});plainTitle=false;continue}
+    plainTitle=false;
     if(mode==='verse'&&REF_RE.test(b)&&/\d+:\d+/.test(b)){keyVerse(b);continue}
     if(mode==='statement'){add('statement',{text:unquote(b)});mode=null;continue}
     if(!bullet&&isCaps(b)&&b.length<80){add('point',{text:b});mode=null;continue}
@@ -889,6 +909,7 @@ function parseNotes(raw){
   const norm=t=>(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
   const last=res[res.length-1];
   if(last&&['point','text','statement'].includes(last.type)&&!/^\d/.test(last.text||'')&&res.slice(0,-1).some(x=>(x.type==='title'||x.type==='statement')&&norm(x.text)===norm(last.text))){last.type='closing';last.macro=settings.map.closing||''}
+  if(out.date)res.date=out.date;
   return res;
 }
 
@@ -1075,7 +1096,9 @@ function handEdit(){if(!sermon.handEdited){sermon.handEdited=true}}
 // Build the slides from the notes. Verse text already pasted is kept: it's stored by reference.
 function rebuild(){
   const txt=$('#notes').value;sermon.notes=txt;
-  sermon.slides=txt.trim()?parseNotes(txt):[];
+  const parsed=txt.trim()?parseNotes(txt):[];
+  if(parsed.date&&parsed.date!==sermon.date){sermon.date=parsed.date;$('#sermonDate').value=parsed.date;renderChecklist()}
+  sermon.slides=[...parsed];
   sermon.builtWith=APP_VERSION;sermon.handEdited=false;notesStale=false;openPaste.clear();openId=null;
   render();markDirty();
 }
