@@ -153,7 +153,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   <header class="top">
     <div class="brand">
       <h1>Sermon Slide Builder</h1>
-      <span>Paste the speaker’s notes, add the verse text, download a ProPresenter file with the macros already on. <span class="ver" id="appVersion">Version 1.15 · Nov 21, 2026</span></span>
+      <span>Paste the speaker’s notes, add the verse text, download a ProPresenter file with the macros already on. <span class="ver" id="appVersion">Version 1.16 · Dec 29, 2026</span></span>
     </div>
     <div class="bar">
       <label class="field-inline" for="sermonDate">Sunday <input type="date" id="sermonDate"></label>
@@ -380,6 +380,7 @@ const PRO = (function(){
       if(it.kind==='text')cue=setCueTexts(cue,{Default:it.text});
       if(it.kind==='bible')cue=setCueTexts(cue,{'Bible Text':it.text,'Bible Reference':it.ref});
       if(it.label!==undefined)cue=setCueLabel(cue,it.label,it.labelColor);
+      if(it.kind==='logo')cue=dropBackground(cue);
       cue=setCueMacro(cue,it.macro,tpl.macroActions);
       cue=freshUUIDs(cue,tpl.keep);
       cueBytes.push(cue);
@@ -414,6 +415,8 @@ const PRO = (function(){
     return cat([...locals,cd,end]);
   }
 
+  // The logo slide carries no background video: the background is chosen in ProPresenter each week.
+  function dropBackground(cue){return cat(fields(cue).filter(f=>!(f.no===F.cue.actions&&f.wt===2&&getField(f.payload,20))).map(f=>f.raw))}
   return {loadTemplate,buildPresentation,zip,rtfEscape};
 })();
 
@@ -878,7 +881,7 @@ function render(){
           <div class="row"><button class="btn sm primary" type="button" data-a="split">Split into verses</button><span class="note">One paste of a long passage also fills any shorter readings inside it.</span></div>
         </div>`:''}`:`
         <textarea class="txt" id="tx-${s.id}" data-f="text" rows="${Math.min(4,Math.max(1,(s.text||'').split('\n').length,Math.ceil((s.text||'').length/58)))}" aria-label="Slide text" ${s.type==='logo'?'hidden':''}>${esc(s.text)}</textarea>
-        ${s.type==='logo'?'<div class="note">Uses your CCCOG logo slide exactly as it is in ProPresenter.</div>':''}`}
+        ${s.type==='logo'?'<div class="note">Uses your CCCOG logo slide, with no background. Pick this week’s background in ProPresenter.</div>':''}`}
       </div></li>`}).join('');
   renderLegend();renderExport();renderScriptureBar();
 }
