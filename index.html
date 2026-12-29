@@ -144,6 +144,73 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 #toast.on{opacity:1}
 .status{font-size:12px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
+
+/* ---- 1.18 layout ---- */
+.brand{flex-direction:row;align-items:center;gap:12px}
+.brand .ver{font-family:var(--f-mono);font-size:11.5px;color:var(--muted);padding:1px 7px;border:1px solid var(--line);border-radius:4px;white-space:nowrap}
+.more{position:relative}
+.more>summary{list-style:none;cursor:pointer;user-select:none}
+.more>summary::-webkit-details-marker{display:none}
+.more .menu{position:absolute;right:0;top:calc(100% + 6px);z-index:15;min-width:220px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;flex-direction:column}
+.more .menu button,.more .menu label{background:none;border:0;text-align:left;padding:9px 10px;border-radius:6px;font-size:13.5px;cursor:pointer;color:var(--ink)}
+.more .menu button:hover,.more .menu label:hover{background:var(--soft)}
+.more .menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.banner{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:16px;padding:12px 16px;border-radius:10px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn)}
+.banner p{margin:0;flex:1 1 380px;min-width:0}
+main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
+@media (max-width:920px){main.grid{grid-template-columns:minmax(0,1fr)}}
+.notes-pane .pane-head h2{margin-right:auto}
+.right{display:flex;flex-direction:column;gap:16px;min-width:0}
+.pane-head .status{margin-left:auto;margin-right:4px}
+.checklist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:760px){.checklist{grid-template-columns:minmax(0,1fr)}}
+.checklist li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.checklist li.todo{border-color:var(--warn)}
+.checklist .step{display:flex;align-items:center;gap:8px;font-weight:600}
+.checklist .n{width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-family:var(--f-mono);background:var(--soft);color:var(--muted);flex:none}
+.checklist .done .n{background:var(--ok-bg);color:var(--ok)}
+.checklist .todo .n{background:var(--warn-bg);color:var(--warn)}
+.checklist .sub{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.checklist .todo .sub{color:var(--warn)}
+.checklist .dl{text-align:left;white-space:normal;line-height:1.3;min-height:40px}
+.scr-pane{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.scr-pane h3{margin:0;font-size:15px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.scr-pane .how{font-size:12.5px;color:var(--muted);margin:0}
+.scr-pane .pasterow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.scr-pane textarea{flex:1 1 320px;min-width:0;min-height:56px;height:56px;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;background:var(--bg);font-family:var(--f-mono);font-size:12px;resize:vertical}
+.pane-head .legend{border:0;padding:0;margin-left:auto;font-size:12px}
+.cues{padding:0}
+.cue{display:block;padding:0;border-bottom:1px solid var(--line)}
+.cue-row{display:grid;grid-template-columns:52px 104px minmax(0,1fr) minmax(0,150px) minmax(0,130px);gap:12px;align-items:center;width:100%;padding:8px 14px;background:none;border:0;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
+.cue-row:hover{background:var(--soft)}
+.cue.open>.cue-row{background:var(--soft)}
+@media (max-width:640px){.cue-row{grid-template-columns:40px 88px minmax(0,1fr)}.cue-row .c-label,.cue-row .c-macro{display:none}}
+.cue-row .num{padding:0}
+.cue-row .mini .thumb{width:96px;padding:4px 6px;border-radius:4px}
+.cue-row .mini .thumb .t-main{font-size:8px;-webkit-line-clamp:3}
+.cue-row .mini .thumb.kp .t-main{font-size:8.5px}
+.cue-row .mini .thumb .t-label,.cue-row .mini .thumb .t-ref,.cue-row .mini .thumb .t-count,.cue-row .mini .thumb .t-sub{display:none}
+.cue-row .mini .thumb.logo .t-main{font-size:11px}
+.c-text{min-width:0}
+.c-text b{font-weight:500;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-text small{display:block;font-size:12px;color:var(--muted)}
+.c-text small.warn{color:var(--warn)}
+.c-label span{display:inline-block;font-size:11.5px;font-weight:600;color:#fff;padding:2px 8px;border-radius:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-macro{font-size:13px;display:flex;align-items:center;gap:6px;min-width:0}
+.editor{margin:4px 14px 16px;padding:16px;border:1px solid var(--accent);border-radius:10px;display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;background:var(--panel)}
+.editor .big{flex:0 1 420px;min-width:0;display:flex;flex-direction:column;gap:6px}
+.editor .big .thumb{width:100%}
+.editor .big .thumb .t-main{font-size:26px}
+.editor .big .thumb.kp .t-main{font-size:30px}
+.editor .big .thumb.bible .t-main{font-size:17px;-webkit-line-clamp:7}
+.editor .big .thumb .t-ref{font-size:13px}
+.editor .big .thumb .t-label{font-size:11px;top:10px;right:10px}
+.editor .big .thumb .t-type{display:none}
+.editor .edit{flex:1 1 320px}
+.editor .done-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.editor .done-row .spacer{flex:1}
+.slides-foot{align-items:center}
+.slides-foot .status{margin-left:auto}
 </style>
 
 <style>html{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -153,59 +220,61 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   <header class="top">
     <div class="brand">
       <h1>Sermon Slide Builder</h1>
-      <span>Paste the speaker’s notes, add the verse text, download a ProPresenter file with the macros already on. <span class="ver" id="appVersion">Version 1.17 · Dec 29, 2026</span></span>
+      <span class="ver" id="appVersion">Version 1.18</span>
     </div>
     <div class="bar">
       <label class="field-inline" for="sermonDate">Sunday <input type="date" id="sermonDate"></label>
-      <button class="btn" id="openSaved" type="button">Saved sermons</button>
-      <button class="btn" id="openMacros" type="button">Macros</button>
-      <button class="btn primary" id="saveBtn" type="button">Save</button>
+      <details class="more" id="moreMenu">
+        <summary class="btn">More ▾</summary>
+        <div class="menu" role="menu">
+          <button type="button" role="menuitem" data-m="save">Save this sermon</button>
+          <button type="button" role="menuitem" data-m="saved">Saved sermons…</button>
+          <button type="button" role="menuitem" data-m="new">Start a new sermon</button>
+          <hr>
+          <button type="button" role="menuitem" data-m="file">Save sermon file</button>
+          <label role="menuitem" for="importSermon">Open sermon file…</label>
+          <hr>
+          <button type="button" role="menuitem" data-m="copy">Copy slide text</button>
+          <button type="button" role="menuitem" data-m="macros">Macros…</button>
+        </div>
+      </details>
+      <input type="file" id="importSermon" accept=".json,application/json" hidden>
     </div>
   </header>
 
+  <div class="banner" id="updBanner" role="status" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 4v5h-5"></path></svg>
+    <p id="updText"></p>
+    <button class="btn primary" id="rebuildBtn" type="button">Rebuild slides</button>
+  </div>
+
   <main class="grid">
     <section class="pane notes-pane" aria-labelledby="notesH">
-      <div class="pane-head"><h2 id="notesH">Notes from the speaker</h2><button class="btn ghost sm" id="clearNotes" type="button">Clear</button></div>
+      <div class="pane-head"><h2 id="notesH">Notes from the speaker</h2><span class="status" id="notesStatus"></span><button class="btn ghost sm" id="clearNotes" type="button">Clear</button></div>
       <textarea id="notes" spellcheck="false" placeholder="Paste the text message here…"></textarea>
       <div class="notes-foot">
-        <button class="btn primary" id="buildBtn" type="button">Build slides</button>
-        <button class="btn" id="smartBtn" type="button" hidden>Sort with Claude</button>
-        <p class="hint">Build slides reads the usual layout: title, numbered points, “Scripture Reading:”, “Key Verses:” bullets, “Key Statement:”, and “CLOSING SLIDE”. <span id="smartHint">If a guest speaker lays things out differently, fix the slides by hand on the right.</span></p>
+        <p class="hint">Paste the text message here. The slides build as you paste or edit.</p>
       </div>
     </section>
 
-    <section class="pane" aria-labelledby="slidesH">
-      <div class="pane-head">
-        <h2 id="slidesH">Running order</h2>
-        <span class="status" id="saveStatus"></span>
-      </div>
-      <div class="legend" id="legend"></div>
-      <div class="scr-bar" id="scrBar" hidden></div>
-      <ol class="cues" id="cues"></ol>
-      <div class="slides-foot">
-        <button class="btn" id="addSlide" type="button">+ Add text slide</button>
-        <button class="btn" id="addScripture" type="button">+ Add scripture</button>
-      </div>
-    </section>
-  </main>
-
-  <section class="pane export" aria-labelledby="exportH">
-    <div class="pane-head"><h2 id="exportH">Get it into ProPresenter</h2></div>
-    <div class="export-body">
-      <div>
-        <h3>ProPresenter file</h3>
-        <p id="exportName"></p>
-        <div id="readiness"></div>
-        <ol class="steps" id="dlSteps"></ol>
-        <div class="row"><button class="btn primary" id="dlPro" type="button">Download ProPresenter file</button></div>
-      </div>
-      <div>
-        <h3>Slide text</h3>
-        <p>Every slide’s words in order, one block per slide. Handy for Planning Center, or as a backup if the file won’t import.</p>
-        <div class="row"><button class="btn" id="copyTxt" type="button">Copy slide text</button></div>
-      </div>
+    <div class="right">
+      <ol class="checklist" id="checklist" aria-label="This week’s steps"></ol>
+      <section class="pane scr-pane" id="scrBar" aria-labelledby="scrH" hidden></section>
+      <section class="pane" aria-labelledby="slidesH">
+        <div class="pane-head">
+          <h2 id="slidesH">Running order</h2>
+          <div class="legend" id="legend"></div>
+        </div>
+        <ol class="cues" id="cues"></ol>
+        <div class="slides-foot">
+          <span class="hint">Click a slide to edit it.</span>
+          <button class="btn sm" id="addSlide" type="button">+ Add text slide</button>
+          <button class="btn sm" id="addScripture" type="button">+ Add scripture</button>
+          <span class="status" id="saveStatus"></span>
+        </div>
+      </section>
     </div>
-  </section>
+  </main>
 </div>
 
 <dialog id="macroDlg" aria-labelledby="macroH">
@@ -224,9 +293,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   <div class="dlg-body">
     <div class="row"><button class="btn" id="newSermon" type="button">Start a new sermon</button></div>
     <ul class="saved" id="savedList"></ul>
-    <div class="sec-label">Move a sermon to another computer</div>
-    <p class="hint" id="fileHint">Save the open sermon as a file, then open that file on the other computer, from a USB stick, email or a shared folder.</p>
-    <div class="row"><button class="btn" id="exportSermon" type="button">Save sermon file</button><label class="btn" for="importSermon">Open sermon file</label><input type="file" id="importSermon" accept=".json,application/json" hidden></div>
+    <p class="hint">Sermons saved here stay in this browser. To move one to another computer, use More › Save sermon file, then More › Open sermon file there.</p>
   </div>
 </dialog>
 
@@ -485,7 +552,8 @@ ARE YOU WILLING TO STEP IN?`;
 
 let settings={map:Object.assign({},DEFAULT_MAP)};
 let sermon=null;
-let db=null,sample=null,downloads=null;
+const APP_VERSION='1.18';
+let openId=null;
 const openPaste=new Set();
 
 const $=s=>document.querySelector(s);
@@ -843,51 +911,75 @@ function statusChip(s){
   return `<span class="chip warn">${st.have?`${st.total-st.have} of ${st.total} verses need text`:(st.total===1?'Needs verse text':`${st.total} verses need text`)}</span>`;
 }
 
+function editorHTML(s,i,AUTO){
+  const isScr=s.type==='scripture';const st=isScr?passageStatus(s):null;
+  return `<div class="editor">
+    <div class="big">${thumbHTML(s,labelOf(s,AUTO))}<span class="hint">Full-size preview</span></div>
+    <div class="edit">
+      <div class="row">
+        <span class="sel"><label for="ty-${s.id}">Type</label><select id="ty-${s.id}" data-f="type">${typeOptions(s.type)}</select></span>
+        <span class="sel lbl"><span class="dot" style="background:${cssColor(LABEL_COLORS[labelOf(s,AUTO)])}"></span><label for="lb-${s.id}">Label</label><input id="lb-${s.id}" data-f="label" value="${esc(labelOf(s,AUTO))}" placeholder="${esc(AUTO[s.id]||'No label')}"></span>
+        <span class="sel">${macroDot(s.macro)}<label for="mc-${s.id}">Macro</label><select id="mc-${s.id}" data-f="macro">${macroOptions(s.macro)}</select></span>
+        ${s.manual?'<span class="manual">set by hand</span>':''}
+      </div>
+      ${isScr?`
+      <div class="row">
+        <input class="ref" id="rf-${s.id}" data-f="ref" value="${esc(s.ref)}" placeholder="Acts 9:1–9" aria-label="Reference">
+        <input class="ref" style="width:76px" id="tr-${s.id}" data-f="trans" value="${esc(s.trans)}" placeholder="${esc(sermon.trans||'NIV')}" aria-label="Translation">
+        <span class="chip-slot">${statusChip(s)}</span>
+      </div>
+      ${s.note?`<div class="note">${s.key?'Key verse. ':''}Notes say: ${esc(s.note)}</div>`:''}
+      <div class="row">
+        <button class="btn sm" type="button" data-a="paste">${openPaste.has(s.id)?'Hide paste box':(st&&!st.error&&st.have===st.total?'Replace verse text':'Paste verse text')}</button>
+        ${st&&!st.error?`<a class="btn sm ghost" href="${esc(bgLink(s))}" target="_blank" rel="noopener">Open on BibleGateway ↗</a>`:''}
+      </div>
+      ${openPaste.has(s.id)?`<div class="paste">
+        <label class="note" for="pa-${s.id}">Copy ${esc(s.ref||'the passage')} from BibleGateway, ProPresenter or your Bible app and paste it here. Verse numbers are used to split it, one slide per verse.</label>
+        <textarea id="pa-${s.id}" data-paste="${s.id}" spellcheck="false" placeholder="9 Meanwhile, Saul was still… 2 and asked him…"></textarea>
+        <div class="row"><button class="btn sm primary" type="button" data-a="split">Split into verses</button></div>
+      </div>`:''}`:s.type==='logo'?`<div class="note">Uses your CCCOG logo slide, with no background. Pick this week’s background in ProPresenter.</div>`:`
+      <label class="note" for="tx-${s.id}">Slide text</label>
+      <textarea class="txt" id="tx-${s.id}" data-f="text" rows="${Math.min(5,Math.max(2,(s.text||'').split('\n').length,Math.ceil((s.text||'').length/50)))}">${esc(s.text)}</textarea>`}
+      <div class="done-row">
+        <button class="btn ghost icon" type="button" data-a="up" aria-label="Move up" ${i===0?'disabled':''}>↑</button>
+        <button class="btn ghost icon" type="button" data-a="down" aria-label="Move down" ${i===sermon.slides.length-1?'disabled':''}>↓</button>
+        <button class="btn sm" type="button" data-a="insert">+ Slide after</button>
+        <button class="btn sm ghost" type="button" data-a="del">Delete</button>
+        <span class="spacer"></span>
+        <button class="btn primary" type="button" data-a="done">Done</button>
+      </div>
+    </div>
+  </div>`;
+}
+function rowSub(s){
+  if(s.type==='scripture'){const st=passageStatus(s);if(st.error)return {t:st.error,w:true};
+    if(st.have===st.total)return {t:st.total===1?'1 verse slide':`${st.total} verse slides`};
+    return {t:`${st.total===1?'1 verse slide':st.total+' verse slides'} · ${st.total-st.have===st.total?'need text':(st.total-st.have)+' need text'}`,w:true}}
+  if(s.type==='logo')return {t:'No background: pick it in ProPresenter'};
+  return {t:TYPE_LABEL[s.type]||'Text'};
+}
 function render(){
   const ul=$('#cues');const AUTO=autoLabels();
-  if(!sermon.slides.length){ul.innerHTML=`<li class="empty">No slides yet. Paste the speaker’s notes on the left and choose Build slides.</li>`;renderLegend();renderExport();renderScriptureBar();return}
+  if(!sermon.slides.length){ul.innerHTML=`<li class="empty">No slides yet. Paste the speaker’s notes on the left.</li>`;renderAll();return}
+  if(openId&&!find(openId))openId=null;
   let n=1;
   ul.innerHTML=sermon.slides.map((s,i)=>{
     const count=slideCount(s);const range=count>1?`${n}–${n+count-1}`:String(n);n+=count;
-    const isScr=s.type==='scripture';
-    const st=isScr?passageStatus(s):null;
-    return `<li class="cue" data-id="${s.id}">
-      <div class="num">${range}${count>1?`<small>${count} slides</small>`:''}</div>
-      <div class="thumb-slot">${thumbHTML(s,labelOf(s,AUTO))}</div>
-      <div class="edit">
-        <div class="row">
-          <span class="sel"><label for="ty-${s.id}">Type</label><select id="ty-${s.id}" data-f="type">${typeOptions(s.type)}</select></span>
-          <span class="sel">${macroDot(s.macro)}<label for="mc-${s.id}">Macro</label><select id="mc-${s.id}" data-f="macro">${macroOptions(s.macro)}</select></span>
-          <span class="sel lbl"><span class="dot" style="background:${cssColor(LABEL_COLORS[labelOf(s,AUTO)])}"></span><label for="lb-${s.id}">Label</label><input id="lb-${s.id}" data-f="label" value="${esc(labelOf(s,AUTO))}" placeholder="${esc(AUTO[s.id]||'No label')}"></span>
-          ${s.manual?'<span class="manual">set by hand</span>':''}
-          <span class="acts">
-            <button class="btn ghost icon" type="button" data-a="up" aria-label="Move up" ${i===0?'disabled':''}>↑</button>
-            <button class="btn ghost icon" type="button" data-a="down" aria-label="Move down" ${i===sermon.slides.length-1?'disabled':''}>↓</button>
-            <button class="btn ghost icon" type="button" data-a="insert" aria-label="Insert a text slide after this">+</button>
-            <button class="btn ghost icon" type="button" data-a="del" aria-label="Delete">×</button>
-          </span>
-        </div>
-        ${isScr?`
-        <div class="row">
-          <input class="ref" id="rf-${s.id}" data-f="ref" value="${esc(s.ref)}" placeholder="Acts 9:1–9" aria-label="Reference">
-          <input class="ref" style="width:76px" id="tr-${s.id}" data-f="trans" value="${esc(s.trans)}" placeholder="${esc(sermon.trans||'NIV')}" aria-label="Translation">
-          <span class="chip-slot">${statusChip(s)}</span>
-        </div>
-        ${s.note?`<div class="note">${s.key?'Key verse. ':''}Notes say: ${esc(s.note)}</div>`:''}
-        <div class="row">
-          <button class="btn sm" type="button" data-a="paste">${openPaste.has(s.id)?'Hide paste box':(st&&!st.error&&st.have===st.total?'Replace verse text':'Paste verse text')}</button>
-          ${st&&!st.error?`<a class="btn sm ghost" href="${esc(bgLink(s))}" target="_blank" rel="noopener">Open on BibleGateway ↗</a>`:''}
-        </div>
-        ${openPaste.has(s.id)?`<div class="paste">
-          <label class="note" for="pa-${s.id}">Copy ${esc(s.ref||'the passage')} from BibleGateway, ProPresenter or your Bible app and paste it here. Verse numbers are used to split it, one slide per verse.</label>
-          <textarea id="pa-${s.id}" data-paste="${s.id}" spellcheck="false" placeholder="9 Meanwhile, Saul was still… 2 and asked him…"></textarea>
-          <div class="row"><button class="btn sm primary" type="button" data-a="split">Split into verses</button><span class="note">One paste of a long passage also fills any shorter readings inside it.</span></div>
-        </div>`:''}`:`
-        <textarea class="txt" id="tx-${s.id}" data-f="text" rows="${Math.min(4,Math.max(1,(s.text||'').split('\n').length,Math.ceil((s.text||'').length/58)))}" aria-label="Slide text" ${s.type==='logo'?'hidden':''}>${esc(s.text)}</textarea>
-        ${s.type==='logo'?'<div class="note">Uses your CCCOG logo slide, with no background. Pick this week’s background in ProPresenter.</div>':''}`}
-      </div></li>`}).join('');
-  renderLegend();renderExport();renderScriptureBar();
+    const lab=labelOf(s,AUTO);const sub=rowSub(s);const open=s.id===openId;
+    const title=s.type==='scripture'?(s.ref||'Scripture'):s.type==='logo'?'CCCOG logo':(s.text||'(empty)').replace(/\s*\n\s*/g,' / ');
+    return `<li class="cue${open?' open':''}" data-id="${s.id}">
+      <button type="button" class="cue-row" data-a="toggle" aria-expanded="${open}">
+        <span class="num">${range}</span>
+        <span class="mini">${thumbBody(s)}</span>
+        <span class="c-text"><b>${esc(title)}</b><small${sub.w?' class="warn"':''}>${esc(sub.t)}</small></span>
+        <span class="c-label">${lab?`<span style="background:${LABEL_COLORS[lab]?cssColor(LABEL_COLORS[lab]):'#4a4f5a'}">${esc(lab)}</span>`:''}</span>
+        <span class="c-macro">${s.macro?macroDot(s.macro)+esc(s.macro):'<span class="hint">No macro</span>'}</span>
+      </button>
+      ${open?editorHTML(s,i,AUTO):''}
+    </li>`}).join('');
+  renderAll();
 }
+function renderAll(){renderLegend();renderScriptureBar();renderChecklist();renderBanner();renderNotesStatus()}
 function totals(){
   let slides=0,need=0;const by={};
   sermon.slides.forEach(s=>{const c=slideCount(s);slides+=c;by[s.macro||'']=(by[s.macro||'']||0)+c;
@@ -895,31 +987,46 @@ function totals(){
   return {slides,need,by};
 }
 function renderLegend(){
-  const t=totals();
-  const parts=[`<span class="lg"><strong><b>${t.slides}</b> slides in ProPresenter</strong></span>`];
+  const t=totals();const parts=[];
   [...MACROS,''].forEach(m=>{if(t.by[m])parts.push(`<span class="lg">${macroDot(m)}${m?esc(m):'No macro'} <b>${t.by[m]}</b></span>`)});
-  if(t.need)parts.push(`<span class="lg warn">${t.need} verse${t.need===1?'':'s'} still need text</span>`);
   $('#legend').innerHTML=parts.join('');
+}
+function renderChecklist(){
+  const t=totals();const has=sermon.slides.length>0;const hasScr=sermon.slides.some(s=>s.type==='scripture');
+  const items=sermon.slides.length;
+  const step1=has?{c:'done',sub:`${items} items · ${t.slides} slides`}:{c:'todo',sub:'Paste the text message on the left'};
+  const step2=!has?{c:'',sub:'After the notes'}:!hasScr?{c:'done',sub:'No scripture this week'}:t.need?{c:'todo',sub:`${t.need} verse slide${t.need===1?'':'s'} need text`,link:true}:{c:'done',sub:'Every verse slide has its text'};
+  const name=has?presName()+'.pro':'';
+  $('#checklist').innerHTML=`
+    <li class="${step1.c}"><span class="step"><span class="n">${step1.c==='done'?'✓':'1'}</span>Notes</span><span class="sub">${esc(step1.sub)}</span></li>
+    <li class="${step2.c}"><span class="step"><span class="n">${step2.c==='done'?'✓':'2'}</span>Verse text</span><span class="sub">${esc(step2.sub)}</span>${step2.link?'<a href="#scrBar" class="sub" style="color:var(--accent);font-weight:500">Open BibleGateway, then paste ↓</a>':''}</li>
+    <li><span class="step"><span class="n">3</span>Download</span>${has?`<button class="btn primary dl" type="button" id="dlPro">Download ${esc(name)}</button><span class="sub">Drag it into ProPresenter, or use File › Import.</span>`:'<span class="sub">After the notes</span>'}</li>`;
+}
+function renderBanner(){
+  const stale=sermon.slides.length&&sermon.builtWith!==APP_VERSION&&(sermon.notes||'').trim();
+  $('#updBanner').hidden=!stale;
+  if(stale)$('#updText').textContent=`The app was updated to Version ${APP_VERSION}. These slides were built with ${sermon.builtWith?'Version '+sermon.builtWith:'an older version'}, so they may be missing the latest fixes.`;
+}
+let notesStale=false;
+function renderNotesStatus(){
+  const el=$('#notesStatus');
+  if(notesStale){el.innerHTML='<button class="btn sm primary" type="button" id="notesRebuild">Notes changed · Rebuild slides</button>'}
+  else el.innerHTML=sermon.slides.length?'<span style="color:var(--ok)">● Slides up to date</span>':'';
 }
 function renderScriptureBar(){
   const bar=$('#scrBar');
   if(!sermon.slides.some(s=>s.type==='scripture')){bar.hidden=true;return}
   bar.hidden=false;
   const t=totals();
-  if(!t.need){bar.innerHTML=`<h3>Scripture <span class="chip ok">Every verse slide has its text</span></h3>`;return}
+  if(!t.need){bar.innerHTML=`<h3 id="scrH">Verse text <span class="chip ok">Every verse slide has its text</span></h3>`;return}
   const need=neededPassages();
   const q=need.map(s=>s.ref.replace(/[–—]/g,'-')).join('; ');
   const link='https://www.biblegateway.com/passage/?search='+encodeURIComponent(q)+'&version='+encodeURIComponent(sermon.trans||'NIV');
-  bar.innerHTML=`<h3>Scripture <span class="chip warn">${t.need} verse slide${t.need===1?'':'s'} need text</span></h3>
-    <ol class="steps">
-      <li><a href="${esc(link)}" target="_blank" rel="noopener">Open ${need.length===1?esc(need[0].ref):'all '+need.length+' passages'} on BibleGateway ↗</a>. It opens in a new tab with ${esc(need.map(s=>s.ref).join(', '))} already filled in.</li>
-      <li>On that tab, click once on the Bible text, then press <strong>⌘A</strong> and <strong>⌘C</strong> (Ctrl+A, Ctrl+C on Windows). This copies the whole page, ads and all. That’s fine.</li>
-      <li>Come back to this tab, click in the box below, press <strong>⌘V</strong>, and choose <strong>Fill in the verses</strong>.</li>
-    </ol>
-    <p class="hint">Each verse goes onto its own Scripture slide with the reference underneath, like ProPresenter’s Bible does. Shorter readings and key verses inside a longer passage are filled from it automatically.</p>
-    <label class="hint" for="bulkPaste">Passage text</label>
+  bar.innerHTML=`<h3 id="scrH">Verse text <a href="${esc(link)}" target="_blank" rel="noopener" style="font-size:13px;font-weight:500">Open ${need.length===1?esc(need[0].ref):'all '+need.length+' passages'} on BibleGateway ↗</a></h3>
+    <p class="how">On that tab, click the Bible text, press <strong>⌘A</strong> then <strong>⌘C</strong> (Ctrl+A, Ctrl+C on Windows), come back and paste here.</p>
+    <div class="pasterow"><label class="sr" for="bulkPaste" style="position:absolute;left:-9999px">Passage text</label>
     <textarea id="bulkPaste" spellcheck="false" placeholder="Paste the BibleGateway page here…"></textarea>
-    <div class="row"><button class="btn primary sm" id="bulkSplit" type="button">Fill in the verses</button></div>`;
+    <button class="btn" id="bulkSplit" type="button">Fill in the verses</button></div>`;
 }
 $('#scrBar').addEventListener('click',e=>{
   if(!e.target.closest('#bulkSplit'))return;
@@ -927,34 +1034,54 @@ $('#scrBar').addEventListener('click',e=>{
   const cards=sermon.slides.filter(s=>s.type==='scripture'&&!passageStatus(s).error);
   const before=totals().need;
   const got=splitBulk(txt,cards);
-  if(!Object.keys(got).length){toast('Couldn’t find the passage titles in that text. Copy the whole BibleGateway page, or paste into a single scripture card instead.');return}
+  if(!Object.keys(got).length){toast('Couldn’t find the passage titles in that text. Copy the whole BibleGateway page, or open a scripture slide and paste into it.');return}
   Object.assign(sermon.verses,got);render();markDirty();
   const after=totals().need;
   toast(after?`Filled ${before-after} verse slides. ${after} still need text.`:`Filled all ${before} verse slides.`);
 });
-function renderExport(){
-  $('#exportName').innerHTML=sermon.slides.length?`Builds <strong>${esc(presName())}.pro</strong> from your own slide designs: the logo slide, the Key Points text slide and the Scripture slide, each with its macro already attached.`:'Build the slides first.';
-  const t=totals();
-  $('#readiness').innerHTML=!sermon.slides.length?'':t.need?`<p class="ready warn">${t.need} verse slide${t.need===1?' is':'s are'} still missing text. You can download now and fill ${t.need===1?'it':'them'} in ProPresenter, or paste the text above first.</p>`:`<p class="ready ok">Ready: ${t.slides} slides, every verse has its text.</p>`;
-  $('#dlPro').disabled=!sermon.slides.length||!tpl;
-}
 function refreshCue(id){
   const li=document.querySelector(`.cue[data-id="${id}"]`);const s=find(id);if(!li||!s)return;
-  li.querySelector('.thumb-slot').innerHTML=thumbHTML(s,labelOf(s));
+  const AUTO=autoLabels();
+  const mini=li.querySelector('.mini');if(mini)mini.innerHTML=thumbBody(s);
+  const big=li.querySelector('.editor .big');if(big)big.innerHTML=thumbHTML(s,labelOf(s,AUTO))+'<span class="hint">Full-size preview</span>';
+  const b=li.querySelector('.c-text b');if(b)b.textContent=s.type==='scripture'?(s.ref||'Scripture'):(s.text||'(empty)').replace(/\s*\n\s*/g,' / ');
+  const lab=labelOf(s,AUTO);const cl=li.querySelector('.c-label');if(cl)cl.innerHTML=lab?`<span style="background:${LABEL_COLORS[lab]?cssColor(LABEL_COLORS[lab]):'#4a4f5a'}">${esc(lab)}</span>`:'';
   const chip=li.querySelector('.chip-slot');if(chip)chip.innerHTML=statusChip(s);
+  renderChecklist();
 }
 function find(id){return sermon.slides.find(s=>s.id===id)}
-let draftT;function markDirty(){$('#saveStatus').textContent='Unsaved changes';clearTimeout(draftT);draftT=setTimeout(()=>lsSet('ssb-draft2',sermon),400)}
+let draftT;function markDirty(){$('#saveStatus').textContent='';clearTimeout(draftT);draftT=setTimeout(()=>lsSet('ssb-draft2',sermon),400)}
+function handEdit(){if(!sermon.handEdited){sermon.handEdited=true}}
+
+/* ---------- building ---------- */
+// Build the slides from the notes. Verse text already pasted is kept: it's stored by reference.
+function rebuild(){
+  const txt=$('#notes').value;sermon.notes=txt;
+  sermon.slides=txt.trim()?parseNotes(txt):[];
+  sermon.builtWith=APP_VERSION;sermon.handEdited=false;notesStale=false;openPaste.clear();openId=null;
+  render();markDirty();
+}
+let buildT;
+$('#notes').addEventListener('input',e=>{
+  sermon.notes=e.target.value;markDirty();clearTimeout(buildT);
+  buildT=setTimeout(()=>{
+    if(sermon.handEdited&&sermon.slides.length){notesStale=true;renderNotesStatus();return}
+    rebuild();
+  },600);
+});
+$('#notesStatus').addEventListener('click',e=>{if(e.target.closest('#notesRebuild'))rebuild()});
+$('#rebuildBtn').addEventListener('click',()=>{rebuild();toast(`Rebuilt with Version ${APP_VERSION}: ${totals().slides} slides.`)});
+$('#checklist').addEventListener('click',e=>{if(e.target.closest('#dlPro'))downloadPro()});
 
 /* ---------- events ---------- */
 $('#cues').addEventListener('input',e=>{
-  const f=e.target.dataset.f;if(!f)return;const s=find(e.target.closest('.cue').dataset.id);if(!s)return;
-  if(f==='text'||f==='trans'){s[f]=e.target.value;refreshCue(s.id);markDirty();if(f==='trans')renderExport()}
+  const f=e.target.dataset.f;if(!f)return;const s=find(e.target.closest('.cue').dataset.id);if(!s)return;handEdit();
+  if(f==='text'||f==='trans'){s[f]=e.target.value;refreshCue(s.id);markDirty()}
   if(f==='ref'){s.ref=e.target.value;refreshCue(s.id);markDirty()}
   if(f==='label'){s.label=e.target.value;refreshCue(s.id);markDirty()}
 });
 $('#cues').addEventListener('change',e=>{
-  const f=e.target.dataset.f;if(!f)return;const s=find(e.target.closest('.cue').dataset.id);if(!s)return;
+  const f=e.target.dataset.f;if(!f)return;const s=find(e.target.closest('.cue').dataset.id);if(!s)return;handEdit();
   if(f==='ref'){const r=parseRef(s.ref);s.ref=r.ref;if(r.trans)s.trans=r.trans;render();markDirty()}
   if(f==='type'){
     const was=s.type;s.type=e.target.value;s.label=null;if(!s.manual)s.macro=settings.map[s.type]||'';
@@ -965,10 +1092,13 @@ $('#cues').addEventListener('change',e=>{
 $('#cues').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const li=b.closest('.cue');const i=sermon.slides.findIndex(s=>s.id===li.dataset.id);if(i<0)return;
   const a=b.dataset.a,arr=sermon.slides,s=arr[i];let focus=null;
+  if(a==='toggle'){openId=openId===s.id?null:s.id;render();if(openId){const el=document.querySelector(`.cue[data-id="${s.id}"]`);el&&el.scrollIntoView({block:'nearest'});(document.getElementById('tx-'+s.id)||document.getElementById('rf-'+s.id)||document.getElementById('ty-'+s.id))?.focus()}return}
+  if(a==='done'){openId=null;render();document.querySelector(`.cue[data-id="${s.id}"] .cue-row`)?.focus();return}
+  handEdit();
   if(a==='up'&&i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];
   if(a==='down'&&i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];
-  if(a==='del'){arr.splice(i,1);openPaste.delete(s.id)}
-  if(a==='insert'){const n=mk('text');arr.splice(i+1,0,n);focus='tx-'+n.id}
+  if(a==='del'){arr.splice(i,1);openPaste.delete(s.id);openId=null}
+  if(a==='insert'){const n=mk('text');arr.splice(i+1,0,n);openId=n.id;focus='tx-'+n.id}
   if(a==='paste'){if(openPaste.has(s.id))openPaste.delete(s.id);else{openPaste.add(s.id);focus='pa-'+s.id}render();if(focus)document.getElementById(focus)?.focus();return}
   if(a==='split'){
     const ta=document.getElementById('pa-'+s.id);const txt=ta?ta.value.trim():'';
@@ -981,45 +1111,29 @@ $('#cues').addEventListener('click',e=>{
   render();markDirty();
   if(focus)document.getElementById(focus)?.focus();
 });
-$('#addSlide').addEventListener('click',()=>{const n=mk('text');sermon.slides.push(n);render();markDirty();document.getElementById('tx-'+n.id)?.focus()});
-$('#addScripture').addEventListener('click',()=>{const n=mk('scripture');sermon.slides.push(n);render();markDirty();document.getElementById('rf-'+n.id)?.focus()});
-$('#notes').addEventListener('input',e=>{sermon.notes=e.target.value;markDirty()});
-$('#clearNotes').addEventListener('click',()=>{$('#notes').value='';sermon.notes='';markDirty();$('#notes').focus()});
-$('#sermonDate').addEventListener('change',e=>{sermon.date=e.target.value;markDirty();renderExport()});
-
-let confirmBuild=false;
-$('#buildBtn').addEventListener('click',()=>{
-  const txt=$('#notes').value.trim();if(!txt){toast('Paste the notes first.');return}
-  if(sermon.slides.length&&!confirmBuild){confirmBuild=true;$('#buildBtn').textContent='Replace current slides?';setTimeout(()=>{confirmBuild=false;$('#buildBtn').textContent='Build slides'},4000);return}
-  confirmBuild=false;$('#buildBtn').textContent='Build slides';
-  sermon.slides=parseNotes(txt);openPaste.clear();render();markDirty();toast(`Built ${sermon.slides.length} items, ${totals().slides} slides.`);
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  const m=$('#moreMenu');if(m.open){m.open=false;m.querySelector('summary').focus();return}
+  if(openId&&!document.querySelector('dialog[open]')){const id=openId;openId=null;render();document.querySelector(`.cue[data-id="${id}"] .cue-row`)?.focus()}
 });
+$('#addSlide').addEventListener('click',()=>{handEdit();const n=mk('text');sermon.slides.push(n);openId=n.id;render();markDirty();document.getElementById('tx-'+n.id)?.focus()});
+$('#addScripture').addEventListener('click',()=>{handEdit();const n=mk('scripture');sermon.slides.push(n);openId=n.id;render();markDirty();document.getElementById('rf-'+n.id)?.focus()});
+$('#clearNotes').addEventListener('click',()=>{$('#notes').value='';rebuild();$('#notes').focus()});
+$('#sermonDate').addEventListener('change',e=>{sermon.date=e.target.value;markDirty();renderChecklist()});
 
-/* ---------- Claude sort ---------- */
-$('#smartBtn').addEventListener('click',async()=>{
-  if(!sample)return;const txt=$('#notes').value.trim();if(!txt){toast('Paste the notes first.');return}
-  const btn=$('#smartBtn');btn.disabled=true;btn.textContent='Sorting…';
-  try{
-    const prompt=`You turn a pastor's sermon notes into ProPresenter slides for a church service.
-Slide types: "title" (sermon title), "scripture" (a Bible passage or single key verse; give only the reference, never the verse text), "point" (a main sermon point heading), "statement" (a key statement or quote, without surrounding quotation marks), "text" (any other line meant for the screen), "closing" (closing slide).
-Rules: keep the speaker's wording exactly; one idea per slide; skip labels like "Key Verses:" or "Scripture Reading:" themselves; put a translation such as NIV in "trans" when given; references use an en dash for ranges (Acts 9:1–9). Keep the order of the notes. For a key verse whose notes include a summary, put that summary in "note".
-Return JSON only: {"slides":[{"type":"...","ref":"","trans":"","text":"","note":""}]}
-
-NOTES:
-${txt}`;
-    const res=await sample.json(prompt,{modelTier:'default'});
-    const list=(res&&Array.isArray(res.slides))?res.slides:[];
-    if(!list.length)throw {message:'No slides came back.'};
-    sermon.slides=[mk('logo'),...list.map(x=>{const t=TYPE_LABEL[x.type]&&x.type!=='logo'?x.type:'text';
-      const r=t==='scripture'?parseRef(String(x.ref||'')):{ref:'',trans:''};
-      return mk(t,{ref:r.ref,trans:String(x.trans||r.trans||''),text:t==='scripture'?'':String(x.text||''),note:String(x.note||'')})})];
-    openPaste.clear();render();markDirty();toast(`Claude sorted ${sermon.slides.length} items. Check them before exporting.`);
-  }catch(err){
-    if(err&&err.code==='not_granted'){btn.hidden=true;toast('Sort with Claude wasn’t allowed, so it’s hidden for now.')}
-    else if(err&&err.code==='rate_limited')toast('Too many requests just now. Wait a minute and try again.');
-    else toast('Couldn’t sort the notes: '+((err&&err.message)||'unknown error'));
-  }finally{btn.disabled=false;btn.textContent='Sort with Claude'}
+/* ---------- More menu ---------- */
+$('#moreMenu').addEventListener('click',e=>{
+  const b=e.target.closest('[data-m]');if(!b)return;$('#moreMenu').open=false;
+  const m=b.dataset.m;
+  if(m==='save')saveSermon();
+  if(m==='saved')openSaved();
+  if(m==='new')startNew();
+  if(m==='file')saveSermonFile();
+  if(m==='copy')sermon.slides.length?copy(exportText(),'Slide text'):toast('Paste the notes first.');
+  if(m==='macros'){renderMacros();$('#macroDlg').showModal()}
 });
+document.addEventListener('click',e=>{const m=$('#moreMenu');if(m.open&&!m.contains(e.target))m.open=false});
+$('#importSermon').addEventListener('click',()=>{$('#moreMenu').open=false});
 
 /* ---------- export ---------- */
 function exportItems(){
@@ -1040,40 +1154,19 @@ function exportItems(){
 function exportText(){
   return exportItems().filter(i=>i.kind!=='logo').map(i=>i.kind==='bible'?(i.text?i.text+'\n':'')+i.ref:i.text).join('\n\n')+'\n';
 }
-// On claude.ai files go out through the downloads capability (zip only); on any other site a plain link works.
-const HOSTED=!!(window.claude&&window.claude.use);
-function plainDownload(filename,blob){
+function saveFile(filename,blob){
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
-async function saveFile(filename,blob,zipForHost){
-  if(HOSTED){
-    if(!downloads)throw {message:'Downloads aren’t available in this view.'};
-    if(zipForHost){const data=new Uint8Array(await blob.arrayBuffer());blob=new Blob([PRO.zip([{name:filename,data}])]);filename=filename.replace(/\.[^.]+$/,'')+'.zip'}
-    return downloads.save({filename,data:blob});
-  }
-  plainDownload(filename,blob);
-}
-function renderSteps(){
-  $('#dlSteps').innerHTML=HOSTED?
-    '<li>Download the file. It comes as a .zip, because this page can’t hand over a .pro file directly.</li><li>Open the .zip to get the .pro file.</li><li>Drag the .pro file into your ProPresenter library, or use File › Import.</li>':
-    '<li>Download the .pro file.</li><li>Drag it into your ProPresenter library, or use File › Import.</li>';
-}
-$('#dlPro').addEventListener('click',async()=>{
+function downloadPro(){
   if(!tpl){toast('The ProPresenter template didn’t load. Reload the page.');return}
-  try{
-    const name=presName();
-    const pro=PRO.buildPresentation(tpl,name,exportItems());
-    await saveFile(name+'.pro',new Blob([pro],{type:'application/octet-stream'}),true);
-  }catch(e){
-    if(e&&e.code==='declined')return;
-    toast(e&&e.code==='rate_limited'?'A download is already waiting for you to confirm.':'Couldn’t build the file: '+((e&&e.message)||'unknown error'));
-  }
-});
+  if(!sermon.slides.length){toast('Paste the notes first.');return}
+  try{const name=presName();saveFile(name+'.pro',new Blob([PRO.buildPresentation(tpl,name,exportItems())],{type:'application/octet-stream'}))}
+  catch(e){toast('Couldn’t build the file: '+((e&&e.message)||'unknown error'))}
+}
 async function copy(text,label){
   try{await navigator.clipboard.writeText(text);toast(label+' copied.')}
   catch(e){const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();toast(ok?label+' copied.':'Copy was blocked here. Select the text and copy it yourself.')}
 }
-$('#copyTxt').addEventListener('click',()=>sermon.slides.length?copy(exportText(),'Slide text'):toast('Build the slides first.'));
 
 /* ---------- macros dialog ---------- */
 function renderMacros(){
@@ -1081,60 +1174,40 @@ function renderMacros(){
   $('#mapRows').innerHTML=TYPES.map(t=>`<div class="maprow"><label for="map-${t.id}">${esc(t.label)}</label><select id="map-${t.id}" data-type="${t.id}">${macroOptions(settings.map[t.id]||'')}</select></div>`).join('');
 }
 function applyMap(){sermon.slides.forEach(s=>{if(!s.manual)s.macro=settings.map[s.type]||''});render()}
-$('#openMacros').addEventListener('click',()=>{renderMacros();$('#macroDlg').showModal()});
 $('#mapRows').addEventListener('change',e=>{const t=e.target.dataset.type;if(!t)return;settings.map[t]=e.target.value;applyMap();saveSettings();markDirty()});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
 async function saveSettings(){
   lsSet('ssb-settings2',settings);
-  if(db){try{await db.doc('settings/map').set(clone(settings))}catch(e){toast('Macro settings saved on this computer only.')}}
 }
 
 /* ---------- sermons ---------- */
-// Shared store on claude.ai; this browser's storage everywhere else.
-function sermonDoc(){return {id:sermon.id,title:titleText()||'Untitled sermon',date:sermon.date||'',notes:sermon.notes,slides:clone(sermon.slides),verses:clone(sermon.verses),trans:sermon.trans||'NIV',updatedAt:sermon.updatedAt}}
+// Saved sermons live in this browser.
+function sermonDoc(){return {id:sermon.id,title:titleText()||'Untitled sermon',date:sermon.date||'',notes:sermon.notes,slides:clone(sermon.slides),verses:clone(sermon.verses),trans:sermon.trans||'NIV',builtWith:sermon.builtWith||'',handEdited:!!sermon.handEdited,updatedAt:sermon.updatedAt}}
 const store={
-  async list(){
-    if(db){const snap=await db.collection('sermons').orderBy('updatedAt','desc').limit(30).get();return snap.docs.map(d=>Object.assign({id:d.id},d.data()))}
-    const all=lsGet('ssb-sermons')||{};return Object.values(all).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
-  },
-  async get(id){
-    if(db){const s=await db.doc('sermons/'+id).get();return s.exists?clone(s.data()):null}
-    return (lsGet('ssb-sermons')||{})[id]||null;
-  },
-  async put(doc){
-    if(db)return db.doc('sermons/'+doc.id).set(doc);
-    const all=lsGet('ssb-sermons')||{};all[doc.id]=doc;lsSet('ssb-sermons',all);
-    if(!lsGet('ssb-sermons'))throw {message:'This browser won’t let the page save. Use Save sermon file instead.'};
-  },
-  async del(id){
-    if(db)return db.doc('sermons/'+id).delete();
-    const all=lsGet('ssb-sermons')||{};delete all[id];lsSet('ssb-sermons',all);
-  }
+  async list(){const all=lsGet('ssb-sermons')||{};return Object.values(all).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))},
+  async get(id){return (lsGet('ssb-sermons')||{})[id]||null},
+  async put(doc){const all=lsGet('ssb-sermons')||{};all[doc.id]=doc;lsSet('ssb-sermons',all);if(!lsGet('ssb-sermons'))throw {message:'This browser won’t let the page save. Use More › Save sermon file instead.'}},
+  async del(id){const all=lsGet('ssb-sermons')||{};delete all[id];lsSet('ssb-sermons',all)}
 };
-function loadDoc(x,fallbackId){sermon=normalizeSermon({id:x.id||fallbackId||newSermon('').id,date:x.date||'',notes:x.notes||'',slides:x.slides||[],verses:x.verses||{},trans:x.trans||'NIV',updatedAt:x.updatedAt||0});openPaste.clear();loadIntoUI()}
+function loadDoc(x,fallbackId){sermon=normalizeSermon({id:x.id||fallbackId||newSermon('').id,date:x.date||'',notes:x.notes||'',slides:x.slides||[],verses:x.verses||{},trans:x.trans||'NIV',builtWith:x.builtWith||'',handEdited:!!x.handEdited,updatedAt:x.updatedAt||0});openPaste.clear();openId=null;loadIntoUI()}
 async function saveSermon(){
   sermon.notes=$('#notes').value;sermon.updatedAt=Date.now();lsSet('ssb-draft2',sermon);
-  const b=$('#saveBtn');b.disabled=true;
   try{
     await store.put(sermonDoc());
     $('#saveStatus').textContent='Saved '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
-    toast(db?'Saved.':'Saved in this browser. To use it on another computer, save a sermon file from Saved sermons.');
-  }catch(e){toast(e&&e.code==='quota_exceeded'?'Storage is full. Delete an old sermon and save again.':((e&&e.message)||'Couldn’t save. Your draft is still kept in this browser.'))}
-  finally{b.disabled=false}
+    toast('Saved in this browser.');
+  }catch(e){toast((e&&e.message)||'Couldn’t save. Your draft is still kept in this browser.')}
 }
-$('#saveBtn').addEventListener('click',saveSermon);
 async function openSaved(){
   const ul=$('#savedList');$('#savedDlg').showModal();
-  $('#fileHint').textContent=db?'Sermons saved here are shared on every computer you open this page on. A sermon file is a backup you can keep or send.':'Sermons saved here stay in this browser. To work on another computer, save the sermon as a file, then open that file there (USB stick, email or a shared folder).';
   ul.innerHTML='<li class="hint">Loading…</li>';
   try{
     const list=await store.list();
-    if(!list.length){ul.innerHTML='<li class="hint">Nothing saved yet. Use Save at the top once the slides look right.</li>';return}
+    if(!list.length){ul.innerHTML='<li class="hint">Nothing saved yet. Use More › Save this sermon once the slides look right.</li>';return}
     ul.innerHTML=list.map(x=>{const n=Array.isArray(x.slides)?x.slides.length:0;
       return `<li><div class="s-meta"><div class="s-title">${esc(x.title||'Untitled sermon')}</div><div class="s-sub">${esc(longDate(x.date)||'No date')} · ${n} items</div></div><button class="btn sm" type="button" data-open="${esc(x.id)}">Open</button><button class="btn ghost sm" type="button" data-delete="${esc(x.id)}">Delete</button></li>`}).join('');
   }catch(e){ul.innerHTML='<li class="hint">Couldn’t load saved sermons. Try again in a moment.</li>'}
 }
-$('#openSaved').addEventListener('click',openSaved);
 $('#savedList').addEventListener('click',async e=>{
   const o=e.target.closest('[data-open]'),d=e.target.closest('[data-delete]');
   if(o){try{const x=await store.get(o.dataset.open);if(!x){toast('That sermon is gone.');return}
@@ -1144,19 +1217,18 @@ $('#savedList').addEventListener('click',async e=>{
     try{await store.del(d.dataset.delete);d.closest('li').remove();toast('Deleted.')}catch(err){toast('Couldn’t delete that sermon.')}
   }
 });
-$('#exportSermon').addEventListener('click',async()=>{
+function saveSermonFile(){
   sermon.notes=$('#notes').value;
-  const doc=Object.assign({app:'sermon-slide-builder',version:2},sermonDoc());
-  try{await saveFile(presName()+'.json',new Blob([JSON.stringify(doc,null,1)],{type:'application/json'}),false)}
-  catch(e){if(!(e&&e.code==='declined'))toast('Couldn’t save the file.')}
-});
+  saveFile(presName()+'.json',new Blob([JSON.stringify(Object.assign({app:'sermon-slide-builder',version:2},sermonDoc()),null,1)],{type:'application/json'}));
+}
 $('#importSermon').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const x=JSON.parse(await f.text());if(!x||!Array.isArray(x.slides))throw 0;
-    loadDoc(x);lsSet('ssb-draft2',sermon);$('#saveStatus').textContent='Opened from file';$('#savedDlg').close();toast('Opened “'+(x.title||'sermon')+'”. Choose Save to keep it in this browser too.')}
+    loadDoc(x);lsSet('ssb-draft2',sermon);$('#saveStatus').textContent='Opened from file';$('#savedDlg').close();toast('Opened “'+(x.title||'sermon')+'”. Use More › Save this sermon to keep it in this browser too.')}
   catch(err){toast('That file isn’t a sermon file from this app.')}
 });
-$('#newSermon').addEventListener('click',()=>{sermon=newSermon('');openPaste.clear();loadIntoUI();$('#saveStatus').textContent='';$('#savedDlg').close();$('#notes').focus()});
+function startNew(){sermon=newSermon('');openPaste.clear();openId=null;loadIntoUI();$('#saveStatus').textContent='';$('#notes').focus()}
+$('#newSermon').addEventListener('click',()=>{$('#savedDlg').close();startNew()});
 function loadIntoUI(){$('#notes').value=sermon.notes||'';$('#sermonDate').value=sermon.date||'';render()}
 
 /* ---------- boot ---------- */
@@ -1164,22 +1236,10 @@ function loadIntoUI(){$('#notes').value=sermon.notes||'';$('#sermonDate').value=
   const ls=lsGet('ssb-settings2');if(ls&&ls.map)settings={map:Object.assign({},DEFAULT_MAP,ls.map)};
   const draft=lsGet('ssb-draft2');
   if(draft&&Array.isArray(draft.slides)){sermon=normalizeSermon(draft);$('#saveStatus').textContent='Draft restored'}
-  else{sermon=newSermon(EXAMPLE);sermon.date='2026-10-25';sermon.slides=parseNotes(EXAMPLE);$('#saveStatus').textContent='Example: Oct 25 notes'}
-  renderSteps();
-  $('#mapHint').textContent=HOSTED?'Settings are shared, so they follow you to any computer you open this page on.':'Settings are kept in this browser.';
+  else{sermon=newSermon(EXAMPLE);sermon.date='2026-10-25';sermon.slides=parseNotes(EXAMPLE);sermon.builtWith=APP_VERSION;$('#saveStatus').textContent='Example: Oct 25 notes'}
   loadIntoUI();
 })();
 
-if(window.claude&&window.claude.use){
-  window.claude.use('db').then(async ns=>{
-    if(!ns)return;db=ns;
-    try{const s=await db.doc('settings/map').get();
-      if(s.exists){const x=s.data();if(x&&x.map){settings={map:Object.assign({},DEFAULT_MAP,x.map)};lsSet('ssb-settings2',settings);applyMap()}}
-    }catch(e){}
-  });
-  window.claude.use('sample').then(ns=>{if(ns){sample=ns;$('#smartBtn').hidden=false;$('#smartHint').textContent='If a guest speaker lays things out differently, try Sort with Claude.'}});
-  window.claude.use('downloads').then(ns=>{downloads=ns});
-}
 window.addEventListener('beforeunload',()=>{if(sermon)lsSet('ssb-draft2',sermon)});
 })();
 </script>
