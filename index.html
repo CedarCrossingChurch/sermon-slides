@@ -220,7 +220,7 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
   <header class="top">
     <div class="brand">
       <h1>Sermon Slide Builder</h1>
-      <span class="ver" id="appVersion">Version 1.18</span>
+      <span class="ver" id="appVersion">Version 1.18.1</span>
     </div>
     <div class="bar">
       <label class="field-inline" for="sermonDate">Sunday <input type="date" id="sermonDate"></label>
@@ -576,21 +576,10 @@ function normalizeSermon(s){
   return s;
 }
 
-/* ---------- references ---------- */
-const REF_RE=/^((?:[1-3]\s?)?[A-Za-z][A-Za-z\.]*(?:\s(?:of\s)?[A-Za-z][A-Za-z\.]*)*\s\d+(?::\d+(?:\s*[–\-—]\s*\d+(?::\d+)?)?(?:\s*,\s*\d+(?:\s*[–\-]\s*\d+)?)*)?)/;
-function parseRef(s){
-  s=oneChapter(s.trim());let trans='';
-  const m=s.match(/\(([A-Z]{2,6})\)\s*$/);if(m){trans=m[1];s=s.slice(0,m.index).trim()}
-  s=s.replace(/\s*-\s*/g,'–');
-  const bm=s.match(/^(.*?[A-Za-z][A-Za-z\.]*)\s*(\d+(?::.*)?|\d+\s*[–\-—]\s*\d+)$/);
-  if(bm){const book=bookName(bm[1]);let rest=bm[2];
-    // One-chapter books are often written without the chapter: "Jude 24" means Jude 1:24.
-    if(!rest.includes(':')&&['Obadiah','Philemon','2 John','3 John','Jude'].includes(book))rest='1:'+rest.replace(/\s+/g,'');
-    // A whole chapter, "Psalm 46", means every verse in it: Psalm 46:1–11.
-    else if(/^\d+$/.test(rest)&&versesIn(book,+rest))rest=rest+':1–'+versesIn(book,+rest);
-    s=book+' '+rest}
-  return {ref:s,trans};
-}
+/* ---------- Bible references ----------
+   Everything that reads a reference lives here:
+   books and their spellings → one-chapter books → reading a reference → references at the end of a line
+   → passage titles on a pasted BibleGateway page. */
 // Every book of the Bible: the NIV name first, then other spellings and abbreviations people use.
 const BOOKS=[
 ['Genesis','gen','ge','gn'],['Exodus','exod','exo','ex'],['Leviticus','lev','le','lv'],['Numbers','num','nu','nm','nb'],['Deuteronomy','deut','deu','de','dt'],
@@ -612,9 +601,6 @@ function bookKey(b){
   k=k.replace(/^(iii|third|3rd)\s+/,'3 ').replace(/^(ii|second|2nd)\s+/,'2 ').replace(/^(i|first|1st)\s+/,'1 ');
   return k.replace(/^([1-3])\s*/,'$1').replace(/\s+/g,'');
 }
-// Verses in each chapter, book by book in Bible order (Genesis 1 has 31 verses, Genesis 2 has 25, …).
-const CHAPTER_VERSES=(()=>{const t='31,25,24,26,32,22,24,22,29,32,32,20,18,24,21,16,27,33,38,18,34,24,20,67,34,35,46,22,35,43,55,32,20,31,29,43,36,30,23,23,57,38,34,34,28,34,31,22,33,26;22,25,22,31,23,30,25,32,35,29,10,51,22,31,27,36,16,27,25,26,36,31,33,18,40,37,21,43,46,38,18,35,23,35,35,38,29,31,43,38;17,16,17,35,19,30,38,36,24,20,47,8,59,57,33,34,16,30,37,27,24,33,44,23,55,46,34;54,34,51,49,31,27,89,26,23,36,35,16,33,45,41,50,13,32,22,29,35,41,30,25,18,65,23,31,40,16,54,42,56,29,34,13;46,37,29,49,33,25,26,20,29,22,32,32,18,29,23,22,20,22,21,20,23,30,25,22,19,19,26,68,29,20,30,52,29,12;18,24,17,24,15,27,26,35,27,43,23,24,33,15,63,10,18,28,51,9,45,34,16,33;36,23,31,24,31,40,25,35,57,18,40,15,25,20,20,31,13,31,30,48,25;22,23,18,22;28,36,21,22,12,21,17,22,27,27,15,25,23,52,35,23,58,30,24,42,15,23,29,22,44,25,12,25,11,31,13;27,32,39,12,25,23,29,18,13,19,27,31,39,33,37,23,29,33,43,26,22,51,39,25;53,46,28,34,18,38,51,66,28,29,43,33,34,31,34,34,24,46,21,43,29,53;18,25,27,44,27,33,20,29,37,36,21,21,25,29,38,20,41,37,37,21,26,20,37,20,30;54,55,24,43,26,81,40,40,44,14,47,40,14,17,29,43,27,17,19,8,30,19,32,31,31,32,34,21,30;17,18,17,22,14,42,22,18,31,19,23,16,22,15,19,14,19,34,11,37,20,12,21,27,28,23,9,27,36,27,21,33,25,33,27,23;11,70,13,24,17,22,28,36,15,44;11,20,32,23,19,19,73,18,38,39,36,47,31;22,23,15,17,14,14,10,17,32,3;22,13,26,21,27,30,21,22,35,22,20,25,28,22,35,22,16,21,29,29,34,30,17,25,6,14,23,28,25,31,40,22,33,37,16,33,24,41,30,24,34,17;6,12,8,8,12,10,17,9,20,18,7,8,6,7,5,11,15,50,14,9,13,31,6,10,22,12,14,9,11,12,24,11,22,22,28,12,40,22,13,17,13,11,5,26,17,11,9,14,20,23,19,9,6,7,23,13,11,11,17,12,8,12,11,10,13,20,7,35,36,5,24,20,28,23,10,12,20,72,13,19,16,8,18,12,13,17,7,18,52,17,16,15,5,23,11,13,12,9,9,5,8,28,22,35,45,48,43,13,31,7,10,10,9,8,18,19,2,29,176,7,8,9,4,8,5,6,5,6,8,8,3,18,3,3,21,26,9,8,24,13,10,7,12,15,21,10,20,14,9,6;33,22,35,27,23,35,27,36,18,32,31,28,25,35,33,33,28,24,29,30,31,29,35,34,28,28,27,28,27,33,31;18,26,22,16,20,12,29,17,18,20,10,14;17,17,11,16,16,13,13,14;31,22,26,6,30,13,25,22,21,34,16,6,22,32,9,14,14,7,25,6,17,25,18,23,12,21,13,29,24,33,9,20,24,17,10,22,38,22,8,31,29,25,28,28,25,13,15,22,26,11,23,15,12,17,13,12,21,14,21,22,11,12,19,12,25,24;19,37,25,31,31,30,34,22,26,25,23,17,27,22,21,21,27,23,15,18,14,30,40,10,38,24,22,17,32,24,40,44,26,22,19,32,21,28,18,16,18,22,13,30,5,28,7,47,39,46,64,34;22,22,66,22,22;28,10,27,17,17,14,27,18,11,22,25,28,23,23,8,63,24,32,14,49,32,31,49,27,17,21,36,26,21,26,18,32,33,31,15,38,28,23,29,49,26,20,27,31,25,24,23,35;21,49,30,37,31,28,28,27,27,21,45,13;11,23,5,19,15,11,16,14,17,15,12,14,16,9;20,32,21;15,16,15,13,27,14,17,14,15;21;17,10,10,11;16,13,12,13,15,16,20;15,13,19;17,20,19;18,15,20;15,23;21,13,10,14,11,15,14,23,17,12,17,14,9,21;14,17,18,6;25,23,17,25,48,34,29,34,38,42,30,50,58,36,39,28,27,35,30,34,46,46,39,51,46,75,66,20;45,28,35,41,43,56,37,38,50,52,33,44,37,72,47,20;80,52,38,44,39,49,50,56,62,42,54,59,35,35,32,31,37,43,48,47,38,71,56,53;51,25,36,54,47,71,53,59,41,42,57,50,38,31,27,33,26,40,42,31,25;26,47,26,37,42,15,60,40,43,48,30,25,52,28,41,40,34,28,41,38,40,30,35,27,27,32,44,31;32,29,31,25,21,23,25,39,33,21,36,21,14,23,33,27;31,16,23,21,13,20,40,13,27,33,34,31,13,40,58,24;24,17,18,18,21,18,16,24,15,18,33,21,14;24,21,29,31,26,18;23,22,21,32,33,24;30,30,21,23;29,23,25,18;10,20,13,18,28;12,17,18;20,15,16,16,25,21;18,26,17,22;16,15,15;25;14,18,19,16,14,20,28,13,28,39,40,29,25;27,26,18,17,20;25,25,22,19,14;21,22,18;10,29,24,21,21;13;14;25;20,29,22,11,14,17,17,13,21,11,19,17,18,20,8,21,18,24,21,15,27,21'.split(';');const m={};BOOKS.forEach((b,i)=>m[b[0]]=t[i].split(',').map(Number));return m})();
-function versesIn(book,ch){const c=CHAPTER_VERSES[book];return c&&c[ch-1]||0}
 const BOOK_INDEX=(()=>{const m={};for(const [name,...alts] of BOOKS)for(const a of [name,...alts])m[bookKey(a)]=name;return m})();
 // The NIV name for any spelling; also finds the book when other words come first ("Read John" -> John).
 function bookName(b){
@@ -623,10 +609,43 @@ function bookName(b){
   for(let i=0;i<words.length;i++){const hit=BOOK_INDEX[bookKey(words.slice(i).join(' '))];if(hit)return hit}
   return b;
 }
+// Book name as a comparison key ("1 Corinthians" -> "1 corinthians").
+function bookId(b){return bookName(b).toLowerCase().replace(/\./g,'')}
+// Verses in each chapter, book by book in Bible order (Genesis 1 has 31 verses, Genesis 2 has 25, …).
+const CHAPTER_VERSES=(()=>{const t='31,25,24,26,32,22,24,22,29,32,32,20,18,24,21,16,27,33,38,18,34,24,20,67,34,35,46,22,35,43,55,32,20,31,29,43,36,30,23,23,57,38,34,34,28,34,31,22,33,26;22,25,22,31,23,30,25,32,35,29,10,51,22,31,27,36,16,27,25,26,36,31,33,18,40,37,21,43,46,38,18,35,23,35,35,38,29,31,43,38;17,16,17,35,19,30,38,36,24,20,47,8,59,57,33,34,16,30,37,27,24,33,44,23,55,46,34;54,34,51,49,31,27,89,26,23,36,35,16,33,45,41,50,13,32,22,29,35,41,30,25,18,65,23,31,40,16,54,42,56,29,34,13;46,37,29,49,33,25,26,20,29,22,32,32,18,29,23,22,20,22,21,20,23,30,25,22,19,19,26,68,29,20,30,52,29,12;18,24,17,24,15,27,26,35,27,43,23,24,33,15,63,10,18,28,51,9,45,34,16,33;36,23,31,24,31,40,25,35,57,18,40,15,25,20,20,31,13,31,30,48,25;22,23,18,22;28,36,21,22,12,21,17,22,27,27,15,25,23,52,35,23,58,30,24,42,15,23,29,22,44,25,12,25,11,31,13;27,32,39,12,25,23,29,18,13,19,27,31,39,33,37,23,29,33,43,26,22,51,39,25;53,46,28,34,18,38,51,66,28,29,43,33,34,31,34,34,24,46,21,43,29,53;18,25,27,44,27,33,20,29,37,36,21,21,25,29,38,20,41,37,37,21,26,20,37,20,30;54,55,24,43,26,81,40,40,44,14,47,40,14,17,29,43,27,17,19,8,30,19,32,31,31,32,34,21,30;17,18,17,22,14,42,22,18,31,19,23,16,22,15,19,14,19,34,11,37,20,12,21,27,28,23,9,27,36,27,21,33,25,33,27,23;11,70,13,24,17,22,28,36,15,44;11,20,32,23,19,19,73,18,38,39,36,47,31;22,23,15,17,14,14,10,17,32,3;22,13,26,21,27,30,21,22,35,22,20,25,28,22,35,22,16,21,29,29,34,30,17,25,6,14,23,28,25,31,40,22,33,37,16,33,24,41,30,24,34,17;6,12,8,8,12,10,17,9,20,18,7,8,6,7,5,11,15,50,14,9,13,31,6,10,22,12,14,9,11,12,24,11,22,22,28,12,40,22,13,17,13,11,5,26,17,11,9,14,20,23,19,9,6,7,23,13,11,11,17,12,8,12,11,10,13,20,7,35,36,5,24,20,28,23,10,12,20,72,13,19,16,8,18,12,13,17,7,18,52,17,16,15,5,23,11,13,12,9,9,5,8,28,22,35,45,48,43,13,31,7,10,10,9,8,18,19,2,29,176,7,8,9,4,8,5,6,5,6,8,8,3,18,3,3,21,26,9,8,24,13,10,7,12,15,21,10,20,14,9,6;33,22,35,27,23,35,27,36,18,32,31,28,25,35,33,33,28,24,29,30,31,29,35,34,28,28,27,28,27,33,31;18,26,22,16,20,12,29,17,18,20,10,14;17,17,11,16,16,13,13,14;31,22,26,6,30,13,25,22,21,34,16,6,22,32,9,14,14,7,25,6,17,25,18,23,12,21,13,29,24,33,9,20,24,17,10,22,38,22,8,31,29,25,28,28,25,13,15,22,26,11,23,15,12,17,13,12,21,14,21,22,11,12,19,12,25,24;19,37,25,31,31,30,34,22,26,25,23,17,27,22,21,21,27,23,15,18,14,30,40,10,38,24,22,17,32,24,40,44,26,22,19,32,21,28,18,16,18,22,13,30,5,28,7,47,39,46,64,34;22,22,66,22,22;28,10,27,17,17,14,27,18,11,22,25,28,23,23,8,63,24,32,14,49,32,31,49,27,17,21,36,26,21,26,18,32,33,31,15,38,28,23,29,49,26,20,27,31,25,24,23,35;21,49,30,37,31,28,28,27,27,21,45,13;11,23,5,19,15,11,16,14,17,15,12,14,16,9;20,32,21;15,16,15,13,27,14,17,14,15;21;17,10,10,11;16,13,12,13,15,16,20;15,13,19;17,20,19;18,15,20;15,23;21,13,10,14,11,15,14,23,17,12,17,14,9,21;14,17,18,6;25,23,17,25,48,34,29,34,38,42,30,50,58,36,39,28,27,35,30,34,46,46,39,51,46,75,66,20;45,28,35,41,43,56,37,38,50,52,33,44,37,72,47,20;80,52,38,44,39,49,50,56,62,42,54,59,35,35,32,31,37,43,48,47,38,71,56,53;51,25,36,54,47,71,53,59,41,42,57,50,38,31,27,33,26,40,42,31,25;26,47,26,37,42,15,60,40,43,48,30,25,52,28,41,40,34,28,41,38,40,30,35,27,27,32,44,31;32,29,31,25,21,23,25,39,33,21,36,21,14,23,33,27;31,16,23,21,13,20,40,13,27,33,34,31,13,40,58,24;24,17,18,18,21,18,16,24,15,18,33,21,14;24,21,29,31,26,18;23,22,21,32,33,24;30,30,21,23;29,23,25,18;10,20,13,18,28;12,17,18;20,15,16,16,25,21;18,26,17,22;16,15,15;25;14,18,19,16,14,20,28,13,28,39,40,29,25;27,26,18,17,20;25,25,22,19,14;21,22,18;10,29,24,21,21;13;14;25;20,29,22,11,14,17,17,13,21,11,19,17,18,20,8,21,18,24,21,15,27,21'.split(';');const m={};BOOKS.forEach((b,i)=>m[b[0]]=t[i].split(',').map(Number));return m})();
+function versesIn(book,ch){const c=CHAPTER_VERSES[book];return c&&c[ch-1]||0}
+
+// Shared patterns: a dash in a range, and a book name as people write it ("1 Cor", "Song of Songs", "Ps.").
+const DASH='[–\\-—]';
+const BOOK_SRC='(?:[1-3]\\s?)?[A-Za-z][A-Za-z\\.]*(?:\\s+(?:of\\s+)?[A-Za-z][A-Za-z\\.]*)*';
+// A reference at the start of a line, e.g. "Acts 9:1–31" in "Acts 9:1–31 (NIV)".
+const REF_RE=/^((?:[1-3]\s?)?[A-Za-z][A-Za-z\.]*(?:\s(?:of\s)?[A-Za-z][A-Za-z\.]*)*\s\d+(?::\d+(?:\s*[–\-—]\s*\d+(?::\d+)?)?(?:\s*,\s*\d+(?:\s*[–\-]\s*\d+)?)*)?)/;
+
+// One-chapter books are usually written without the chapter: "Jude 17", "Jude 17-23", "Jude 17, 20-21",
+// "Jude v. 17" and "Jude 17: text" all mean chapter 1. ONE_CHAPTER_RE adds the "1:" before anything else reads the line.
+const ONE_CHAPTER_BOOKS=['Obadiah','Philemon','2 John','3 John','Jude'];
+const ONE_CHAPTER_RE=new RegExp('(?<![A-Za-z0-9])((?:obadiah|obad|philemon|philem|phlm|phm|(?:2|ii|second|2nd)\\s*(?:john|jn|jhn|jo)|(?:3|iii|third|3rd)\\s*(?:john|jn|jhn|jo)|jude|jud)\\.?)\\s+(?:(?:v|vs|vv|verses?)\\.?\\s*)?(\\d{1,2}(?:\\s*'+DASH+'\\s*\\d{1,2})?(?:\\s*,\\s*\\d{1,2}(?:\\s*'+DASH+'\\s*\\d{1,2})?)*)(?![\\d]|\\s*:\\s*\\d)(?=\\s*(?:$|[;,.:)\\]!?]|\\(|[–—-]\\s|\\s(?:and|&)\\s))','gi');
+function oneChapter(t){return (t||'').replace(ONE_CHAPTER_RE,(all,book,vs)=>book+' 1:'+vs)}
+
+// Tidy a reference as written into the form the app keeps: "Ps 46" -> "Psalm 46:1–11", "jude 17-19" -> "Jude 1:17–19".
+function parseRef(s){
+  s=oneChapter(s.trim());let trans='';
+  const m=s.match(/\(([A-Z]{2,6})\)\s*$/);if(m){trans=m[1];s=s.slice(0,m.index).trim()}
+  s=s.replace(/\s*-\s*/g,'–');
+  const bm=s.match(/^(.*?[A-Za-z][A-Za-z\.]*)\s*(\d+(?::.*)?|\d+\s*[–\-—]\s*\d+)$/);
+  if(bm){const book=bookName(bm[1]);let rest=bm[2];
+    if(!rest.includes(':')&&ONE_CHAPTER_BOOKS.includes(book))rest='1:'+rest.replace(/\s+/g,'');
+    // A whole chapter, "Psalm 46", means every verse in it: Psalm 46:1–11.
+    else if(/^\d+$/.test(rest)&&versesIn(book,+rest))rest=rest+':1–'+versesIn(book,+rest);
+    s=book+' '+rest}
+  return {ref:s,trans};
+}
+// Every verse a tidy reference covers: "Numbers 32:1–15, 31–33" -> 18 verses.
+const EXPAND_RE=new RegExp('^('+BOOK_SRC+')\\s+(\\d+):(.+)$');
 function expandRef(ref){
   ref=(ref||'').replace(/\s*\([A-Z]{2,6}\)\s*$/,'').trim();
   if(!ref)return {error:'Add a reference, like Acts 9:1–9.'};
-  const m=ref.match(/^((?:[1-3]\s?)?[A-Za-z][A-Za-z\.]*(?:\s+(?:of\s+)?[A-Za-z][A-Za-z\.]*)*)\s+(\d+):(.+)$/);
+  const m=ref.match(EXPAND_RE);
   if(!m)return {error:'Use a chapter and verse, like Acts 9:1–9.'};
   const book=bookName(m[1]),c=+m[2],verses=[];
   for(const part of m[3].split(/\s*[,;]\s*/)){
@@ -637,6 +656,7 @@ function expandRef(ref){
   }
   return {book,verses};
 }
+// The key each verse's text is stored under: "acts 9:1".
 function vkey(book,c,v){return book.toLowerCase().replace(/\./g,'').replace(/\s+/g,' ').replace(/^psalms\b/,'psalm')+' '+c+':'+v}
 function transOf(s){return s.trans||sermon.trans||'NIV'}
 function passageStatus(s){
@@ -646,6 +666,47 @@ function passageStatus(s){
   return {ex,total:ex.verses.length,have,missing};
 }
 function bgLink(s){return 'https://www.biblegateway.com/passage/?search='+encodeURIComponent((s.ref||'').replace(/[–—]/g,'-'))+'&version='+encodeURIComponent(transOf(s))}
+
+// A reference at the end of a line, e.g. "Rest In His Presence. Psalm 46:1" -> text + Psalm 46:1.
+function trailingRef(line){
+  const m=line.match(/^(.*?)[\s(]+(\d{1,3}(?::\d{1,3}(?:\s*[–\-—]\s*\d{1,3})?(?:\s*,\s*\d{1,3}(?:\s*[–\-—]\s*\d{1,3})?)*|\s*[–\-—]\s*\d{1,3})?)\s*(?:\(([A-Z]{2,6})\))?\)?\s*\.?$/);
+  if(!m)return null;
+  const words=m[1].split(/\s+/);
+  for(let k=Math.min(4,words.length);k>=1;k--){
+    const cand=words.slice(-k).join(' ').replace(/^[(\[“"]+/,'');
+    const book=BOOK_INDEX[bookKey(cand)];if(!book||!/^[1-3IVF]|^[A-Z]/.test(cand))continue;
+    // Without a verse ("Psalm 23") only trust the full book name, so "is 3" in a sentence is never read as Isaiah 3.
+    if(!m[2].includes(':')&&bookKey(cand)!==bookKey(book)&&bookKey(cand)!=='psalms')continue;
+    const before=words.slice(0,-k).join(' ').replace(/[\s,;:—–\-(]+$/,'').trim();
+    return {text:before,ref:cand+' '+m[2]+(m[3]?' ('+m[3]+')':'')};
+  }
+  return null;
+}
+// Pull every reference off the end of a line. Returns {text, refs}; text is '' when the line was only references,
+// e.g. "Jude 17-20; Colossians 2:6-7; Matthew 7:24-27" -> three references and no text.
+function peelRefs(line){
+  const refs=[];let text=(line||'').trim();
+  for(let guard=0;guard<8&&text;guard++){
+    const t=trailingRef(text);if(!t)break;
+    const r=parseRef(t.ref);if(expandRef(r.ref).error)break;
+    refs.unshift(r);text=t.text.replace(/[\s,;:—–\-]+$/,'').trim();
+  }
+  return {text,refs};
+}
+
+// Passage titles on a pasted BibleGateway page: "Acts 9:1-31", "Galatians 1:14", "Psalm 46" (a whole chapter),
+// or "Jude 3-4" (a one-chapter book, titled without its chapter).
+const HEAD_RE=new RegExp('^('+BOOK_SRC+')\\s+(\\d+(?:\\s*'+DASH+'\\s*\\d+)?)(?::(\\d+(?:\\s*'+DASH+'\\s*\\d+)?(?:\\s*,\\s*\\d+(?:\\s*'+DASH+'\\s*\\d+)?)*))?(?:\\s*\\(?[A-Z]{2,6}\\)?)?$');
+function headRef(line){
+  const m=line.trim().match(HEAD_RE);
+  if(!m)return null;
+  const book=bookName(m[1]);const key=bookId(book);const tidy=v=>v.replace(/[–—]/g,'-').replace(/\s+/g,'');
+  if(m[3])return /[–\-—]/.test(m[2])?null:{book:key,c:+m[2],vs:tidy(m[3])};
+  if(ONE_CHAPTER_BOOKS.includes(book))return {book:key,c:1,vs:tidy(m[2])};
+  return /[–\-—]/.test(m[2])?null:{book:key,c:+m[2],vs:''};
+}
+// The same parts for a slide's own reference, to match it against those titles.
+function cardKey(ref){const m=(ref||'').replace(/\s*\([A-Z]{2,6}\)\s*$/,'').trim().match(/^(.+?)\s+(\d+):(.+)$/);return m&&{book:bookId(m[1]),c:+m[2],vs:m[3].replace(/[–—]/g,'-').replace(/\s+/g,'')}}
 
 /* ---------- pasted verse text ---------- */
 function cleanPaste(t){
@@ -689,7 +750,6 @@ function splitVerses(text,ex){
 
 // Cut site footers (footnotes, cross references, copyright) off a pasted passage.
 function cutFooter(t){const i=t.search(/^[ \t]*(footnotes|cross references|read full chapter|new international version \(niv\)|holy bible, new international version|scripture quotations)/im);return i>=0?t.slice(0,i):t}
-function normRef(r){return r.replace(/\s*(\(?[A-Z]{2,6}\)?|new international version.*)\s*$/i,'').replace(/[–—]/g,'-').replace(/\s+/g,'').replace(/^psalms/i,'psalm').toLowerCase()}
 // Scripture cards that still need text, leaving out any whose verses sit inside a longer passage.
 function neededPassages(){
   const cards=sermon.slides.filter(s=>s.type==='scripture').map(s=>({s,st:passageStatus(s)})).filter(x=>!x.st.error);
@@ -702,18 +762,6 @@ function neededPassages(){
   });
   return out;
 }
-// One paste holding several passages (e.g. a BibleGateway page): split it at each passage title.
-// A line that is only a passage title: "Acts 9:1-31", "Galatians 1:14", or just "Psalm 46" for a whole chapter.
-function headRef(line){
-  const m=line.trim().match(/^((?:[1-3]\s?)?[A-Za-z][A-Za-z\.]*(?:\s+(?:of\s+)?[A-Za-z][A-Za-z\.]*)*)\s+(\d+(?:\s*[–\-—]\s*\d+)?)(?::(\d+(?:\s*[–\-—]\s*\d+)?(?:\s*,\s*\d+(?:\s*[–\-—]\s*\d+)?)*))?(?:\s*\(?[A-Z]{2,6}\)?)?$/);
-  if(!m)return null;
-  const book=bookName(m[1]);const key=book.toLowerCase().replace(/\./g,'');const tidy=v=>v.replace(/[–—]/g,'-').replace(/\s+/g,'');
-  if(m[3])return /[–\-—]/.test(m[2])?null:{book:key,c:+m[2],vs:tidy(m[3])};
-  // One-chapter books are titled without the chapter: "Jude 3-4" is Jude 1:3–4.
-  if(['Obadiah','Philemon','2 John','3 John','Jude'].includes(book))return {book:key,c:1,vs:tidy(m[2])};
-  return /[–\-—]/.test(m[2])?null:{book:key,c:+m[2],vs:''};
-}
-function cardKey(ref){const m=(ref||'').replace(/\s*\([A-Z]{2,6}\)\s*$/,'').trim().match(/^(.+?)\s+(\d+):(.+)$/);return m&&{book:bookName(m[1]).toLowerCase().replace(/\./g,''),c:+m[2],vs:m[3].replace(/[–—]/g,'-').replace(/\s+/g,'')}}
 function splitBulk(text,cards){
   // Each passage title on the page ("Numbers 32:1-15", "Numbers 32:31-33", "Psalm 46") fills the verses it names.
   // A reference with commas shows up on BibleGateway as one section per part, so a card can get text from several sections.
@@ -758,38 +806,8 @@ function autoLabels(){
   return out;
 }
 function labelOf(s,auto){return s.label!==null&&s.label!==undefined?s.label:(auto||autoLabels())[s.id]||''}
-// A reference at the end of a line, e.g. "Rest In His Presence. Psalm 46:1" -> text + Psalm 46:1.
-function trailingRef(line){
-  const m=line.match(/^(.*?)[\s(]+(\d{1,3}(?::\d{1,3}(?:\s*[–\-—]\s*\d{1,3})?(?:\s*,\s*\d{1,3}(?:\s*[–\-—]\s*\d{1,3})?)*|\s*[–\-—]\s*\d{1,3})?)\s*(?:\(([A-Z]{2,6})\))?\)?\s*\.?$/);
-  if(!m)return null;
-  const words=m[1].split(/\s+/);
-  for(let k=Math.min(4,words.length);k>=1;k--){
-    const cand=words.slice(-k).join(' ').replace(/^[(\[“"]+/,'');
-    const book=BOOK_INDEX[bookKey(cand)];if(!book||!/^[1-3IVF]|^[A-Z]/.test(cand))continue;
-    // Without a verse ("Psalm 23") only trust the full book name, so "is 3" in a sentence is never read as Isaiah 3.
-    if(!m[2].includes(':')&&bookKey(cand)!==bookKey(book)&&bookKey(cand)!=='psalms')continue;
-    const before=words.slice(0,-k).join(' ').replace(/[\s,;:—–\-(]+$/,'').trim();
-    return {text:before,ref:cand+' '+m[2]+(m[3]?' ('+m[3]+')':'')};
-  }
-  return null;
-}
 function romanToNum(r){const v={I:1,V:5,X:10,L:50};let n=0;r=r.toUpperCase();for(let i=0;i<r.length;i++){const a=v[r[i]],b=v[r[i+1]]||0;if(!a)return 0;n+=a<b?-a:a}return n>0&&n<=50&&numToRoman(n)===r?n:0}
 function numToRoman(n){const t=[[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let o='';for(const [v,c] of t)while(n>=v){o+=c;n-=v}return o}
-// One-chapter books (Obadiah, Philemon, 2 John, 3 John, Jude) are usually written without the chapter.
-// "Jude 17", "Jude 17-23", "Jude 17, 20-21", "Jude v. 17", "Jude 17: text" all become "Jude 1:17…".
-const ONE_CHAPTER_RE=new RegExp('(?<![A-Za-z0-9])((?:obadiah|obad|philemon|philem|phlm|phm|(?:2|ii|second|2nd)\\s*(?:john|jn|jhn|jo)|(?:3|iii|third|3rd)\\s*(?:john|jn|jhn|jo)|jude|jud)\\.?)\\s+(?:(?:v|vs|vv|verses?)\\.?\\s*)?(\\d{1,2}(?:\\s*[–\\-—]\\s*\\d{1,2})?(?:\\s*,\\s*\\d{1,2}(?:\\s*[–\\-—]\\s*\\d{1,2})?)*)(?![\\d]|\\s*:\\s*\\d)(?=\\s*(?:$|[;,.:)\\]!?]|\\(|[–—-]\\s|\\s(?:and|&)\\s))','gi');
-function oneChapter(t){return (t||'').replace(ONE_CHAPTER_RE,(all,book,vs)=>book+' 1:'+vs)}
-// Pull every reference off the end of a line. Returns {text, refs}; text is '' when the line was only references,
-// e.g. "Jude 17-20; Colossians 2:6-7; Matthew 7:24-27" -> three references and no text.
-function peelRefs(line){
-  const refs=[];let text=(line||'').trim();
-  for(let guard=0;guard<8&&text;guard++){
-    const t=trailingRef(text);if(!t)break;
-    const r=parseRef(t.ref);if(expandRef(r.ref).error)break;
-    refs.unshift(r);text=t.text.replace(/[\s,;:—–\-]+$/,'').trim();
-  }
-  return {text,refs};
-}
 // What a "Label:" at the start of a line means. null = not a label we know, keep the line as written.
 function labelKind(lbl){
   const l=lbl.toLowerCase().replace(/\s+/g,' ').trim();
