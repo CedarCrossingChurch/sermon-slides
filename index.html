@@ -153,7 +153,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
   <header class="top">
     <div class="brand">
       <h1>Sermon Slide Builder</h1>
-      <span>Paste the speaker’s notes, add the verse text, download a ProPresenter file with the macros already on. <span class="ver" id="appVersion">Version 1.16 · Dec 29, 2026</span></span>
+      <span>Paste the speaker’s notes, add the verse text, download a ProPresenter file with the macros already on. <span class="ver" id="appVersion">Version 1.17 · Dec 29, 2026</span></span>
     </div>
     <div class="bar">
       <label class="field-inline" for="sermonDate">Sunday <input type="date" id="sermonDate"></label>
@@ -429,6 +429,7 @@ const MACROS=['Logo','Key Points','Scripture'];
 const MAC_COLOR={'Logo':'var(--mac-logo)','Key Points':'var(--mac-key)','Scripture':'var(--mac-scr)','':'var(--mac-none)'};
 const TYPES=[
   {id:'logo',label:'Logo'},
+  {id:'series',label:'Series'},
   {id:'title',label:'Sermon title'},
   {id:'scripture',label:'Scripture'},
   {id:'point',label:'Main point'},
@@ -437,7 +438,7 @@ const TYPES=[
   {id:'closing',label:'Closing'}
 ];
 const TYPE_LABEL=Object.fromEntries(TYPES.map(t=>[t.id,t.label]));
-const DEFAULT_MAP={logo:'Logo',title:'Key Points',scripture:'Scripture',point:'Key Points',statement:'Key Points',text:'Key Points',closing:'Key Points'};
+const DEFAULT_MAP={logo:'Logo',series:'Key Points',title:'Key Points',scripture:'Scripture',point:'Key Points',statement:'Key Points',text:'Key Points',closing:'Key Points'};
 const EXAMPLE=`ARE YOU WILLING TO STEP IN?
 
 Primary Scripture: Acts 9:1–31 (NIV)
@@ -500,6 +501,7 @@ function normalizeSermon(s){
   s.verses=s.verses||{};s.trans=s.trans||'NIV';s.slides=(s.slides||[]).map(x=>{
     if(x.type==='verse'){x.type='scripture';x.key=true;x.note=x.text||'';x.text=''}
     if(!TYPE_LABEL[x.type])x.type='text';
+    if(x.type==='text'&&x.label==='Series'){x.type='series';x.label=null}
     if(x.label===undefined)x.label=null;
     if(x.macro&&!MACROS.includes(x.macro))x.macro=settings.map[x.type]||'';
     return x});
@@ -677,6 +679,7 @@ function autoLabels(){
   for(const s of sermon.slides){
     let l='';
     if(s.type==='logo')l='CCCOG Logo';
+    else if(s.type==='series')l='Series';
     else if(s.type==='title')l='Title';
     else if(s.type==='scripture')l='Scripture';
     else if(s.type==='closing')l='Closing';
@@ -756,7 +759,7 @@ function parseNotes(raw){
       if(kind==='verse'){mode='verse';if(rest)keyVerse(rest);continue}
       if(kind==='statement'){if(rest){add('statement',{text:unquote(rest)});mode=null}else mode='statement';continue}
       // "Series: Contend" is its own slide, labeled Series; it is not the sermon title.
-      if(kind==='series'){if(rest)add('text',{text:b,label:'Series'});continue}
+      if(kind==='series'){if(rest)add('series',{text:b});continue}
       if(kind==='title'){if(rest){add('title',{text:unquote(rest)});hasTitle=true;mode=null}else mode='title';continue}
       if(kind==='point'){const n=(lm[1].match(/\d+/)||[])[0]||romanToNum((lm[1].match(/\b([IVXL]+)$/)||[])[1]||'')||undefined;if(rest){add('point',{text:unquote(rest),num:n?+n:0});mode=null}else{mode='point';pendingNum=n?+n:0}continue}
       if(kind==='scripture'&&REF_RE.test(rest)&&/\d/.test(rest)){
