@@ -184,7 +184,18 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
 .cue-row{display:grid;grid-template-columns:52px 104px minmax(0,1fr) minmax(0,150px) minmax(0,130px);gap:12px;align-items:center;width:100%;padding:8px 14px;background:none;border:0;text-align:left;cursor:pointer;color:var(--ink);font:inherit}
 .cue-row:hover{background:var(--soft)}
 .cue.open>.cue-row{background:var(--soft)}
-@media (max-width:640px){.cue-row{grid-template-columns:40px 88px minmax(0,1fr)}.cue-row .c-label,.cue-row .c-macro{display:none}}
+.cue-row{grid-template-columns:52px 104px minmax(0,1fr) minmax(0,140px) minmax(0,110px) minmax(0,120px)}
+@media (max-width:640px){.cue-row{grid-template-columns:40px 88px minmax(0,1fr)}.cue-row .c-label,.cue-row .c-macro,.cue-row .c-gfx{display:none}}
+.gtag{font-size:12px;border:1px solid var(--line);border-radius:5px;padding:2px 7px;background:var(--soft);white-space:nowrap}
+.thumb.gfx{background-color:#000}
+.gfx-pane .gslots{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;padding:12px 14px}
+.gslot{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+.gpic{flex:none;width:160px;aspect-ratio:16/9;border-radius:5px;background:#000 center/cover no-repeat;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.gpic.empty{background:var(--soft);border:1px dashed var(--line);box-shadow:none;color:var(--accent);font-size:13px;font-weight:500}
+.ginfo{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ginfo .gname{font-family:var(--f-mono);font-size:12px;overflow-wrap:anywhere}
+.ginfo .gname.warn{color:var(--warn);font-family:inherit}
+.ginfo .row{display:flex;gap:6px;flex-wrap:wrap}
 .cue-row .num{padding:0}
 .cue-row .mini .thumb{width:96px;padding:4px 6px;border-radius:4px}
 .cue-row .mini .thumb .t-main{font-size:8px;-webkit-line-clamp:3}
@@ -220,7 +231,7 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
   <header class="top">
     <div class="brand">
       <h1>Sermon Slide Builder</h1>
-      <span class="ver" id="appVersion">Version 1.19</span>
+      <span class="ver" id="appVersion">Version 1.20</span>
     </div>
     <div class="bar">
       <label class="field-inline" for="sermonDate">Sunday <input type="date" id="sermonDate"></label>
@@ -259,6 +270,7 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
 
     <div class="right">
       <ol class="checklist" id="checklist" aria-label="This week’s steps"></ol>
+      <section class="pane gfx-pane" id="gfxPane" aria-labelledby="gfxH"></section>
       <section class="pane scr-pane" id="scrBar" aria-labelledby="scrH" hidden></section>
       <section class="pane" aria-labelledby="slidesH">
         <div class="pane-head">
@@ -448,6 +460,8 @@ const PRO = (function(){
       if(it.kind==='bible')cue=setCueTexts(cue,{'Bible Text':it.text,'Bible Reference':it.ref});
       if(it.label!==undefined)cue=setCueLabel(cue,it.label,it.labelColor);
       if(it.kind==='logo')cue=dropBackground(cue);
+      if(it.hideText)cue=hideCueText(cue);
+      if(it.picture)cue=addPicture(cue,it.picture);
       cue=setCueMacro(cue,it.macro,tpl.macroActions);
       cue=freshUUIDs(cue,tpl.keep);
       cueBytes.push(cue);
@@ -482,9 +496,32 @@ const PRO = (function(){
     return cat([...locals,cd,end]);
   }
 
+  /* Series graphics. A picture action on the background layer, pointing at a file inside the bundle:
+     url root ROOT_CURRENT_RESOURCE (12) and a bare file name that matches the zip entry. */
+  function dblField(no,v){const b=new Uint8Array(9);b[0]=no*8+1;new DataView(b.buffer).setFloat64(1,v,true);return b}
+  function bundleURL(file){return cat([lenField(1,enc.encode(file)),varField(3,1),lenField(4,cat([varField(1,12),lenField(2,enc.encode(file))]))])}
+  function pictureAction(m){
+    const url=bundleURL(m.file);
+    const drawing=cat([lenField(5,cat([dblField(1,m.w||1920),dblField(2,m.h||1080)])),varField(15,1)]);
+    const media=cat([lenField(1,uuidMsg(newUUID())),lenField(2,url),lenField(3,lenField(5,enc.encode(m.fmt||'jpg'))),lenField(5,cat([lenField(1,drawing),lenField(2,lenField(1,url))]))]);
+    const mediaType=cat([lenField(5,media),lenField(6,new Uint8Array(0))]);
+    return cat([lenField(1,uuidMsg(newUUID())),varField(6,1),varField(9,2),lenField(20,mediaType)]);
+  }
+  function addPicture(cue,m){return cat([cue,lenField(F.cue.actions,pictureAction(m))])}
+  // The title text stays on the slide (so the stage display still shows it) but is invisible on the audience screen: element opacity 0.
+  function hideCueText(cue){
+    return mapField(cue,F.cue.actions,ab=>{
+      if(!getField(ab,F.action.slide))return ab;
+      return mapField(ab,F.action.slide,sb=>mapField(sb,F.slideAct.presentation,pb=>mapField(pb,F.presSlide.base,bb=>mapField(bb,F.slide.elements,eb=>mapField(eb,F.slideEl.element,el=>{
+        if(!getField(el,F.el.text))return el;
+        let done=false;const parts=fields(el).map(f=>{if(f.no===5&&f.wt===1){done=true;return dblField(5,0)}return f.raw});
+        if(!done)parts.push(dblField(5,0));return cat(parts);
+      })))));
+    });
+  }
   // The logo slide carries no background video: the background is chosen in ProPresenter each week.
   function dropBackground(cue){return cat(fields(cue).filter(f=>!(f.no===F.cue.actions&&f.wt===2&&getField(f.payload,20))).map(f=>f.raw))}
-  return {loadTemplate,buildPresentation,zip,rtfEscape};
+  return {loadTemplate,buildPresentation,zip,rtfEscape,pictureAction};
 })();
 
 </script>
@@ -552,7 +589,7 @@ ARE YOU WILLING TO STEP IN?`;
 
 let settings={map:Object.assign({},DEFAULT_MAP)};
 let sermon=null;
-const APP_VERSION='1.19';
+const APP_VERSION='1.20';
 let openId=null;
 const openPaste=new Set();
 
@@ -564,6 +601,20 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');
 function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 function nextSunday(from){const d=new Date(from);d.setDate(d.getDate()+((7-d.getDay())%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+/* ---------- series graphics: pictures kept in this browser (IndexedDB); the sermon keeps their names and sizes ---------- */
+const GFX_DB='ssb-graphics';const gfxURL=new Map();const gfxBlob=new Map();
+function idb(){return new Promise((ok,no)=>{const r=indexedDB.open(GFX_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('pics');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function idbPut(id,blob){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction('pics','readwrite');t.objectStore('pics').put(blob,id);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
+async function idbGet(id){const d=await idb();return new Promise((ok,no)=>{const r=d.transaction('pics').objectStore('pics').get(id);r.onsuccess=()=>ok(r.result||null);r.onerror=()=>no(r.error)})}
+async function loadGraphic(g){if(!g||gfxBlob.has(g.id))return;try{const b=await idbGet(g.id);if(b){gfxBlob.set(g.id,b);gfxURL.set(g.id,URL.createObjectURL(b))}}catch(e){}}
+function haveGfx(which){const g=sermon&&sermon.graphics&&sermon.graphics[which];return !!(g&&gfxBlob.has(g.id))}
+// Where each slide's graphic goes unless set by hand: title graphic on the title, background behind everything but the logo.
+function graphicOf(s){
+  let g=s.graphic||'auto';
+  if(g==='auto'){if(s.type==='logo')g='none';else if(s.type==='title'&&haveGfx('title'))g='title';else g='bg'}
+  return g!=='none'&&haveGfx(g)?g:'none';
+}
+const GFX_NAME={title:'Title graphic',bg:'Background',none:'None'};
 function newSermon(notes){return {id:'s'+Date.now().toString(36)+uid().slice(0,4),date:nextSunday(new Date()),notes:notes||'',slides:[],verses:{},trans:'NIV',updatedAt:0}}
 function normalizeSermon(s){
   s.verses=s.verses||{};s.trans=s.trans||'NIV';s.slides=(s.slides||[]).map(x=>{
@@ -931,6 +982,15 @@ function thumbHTML(s,label){
   return thumbBody(s).replace(/<\/div>$/,tag+'</div>');
 }
 function thumbBody(s){
+  const gw=sermon&&sermon.slides.includes(s)?graphicOf(s):'none';
+  if(gw!=='none'){const url=gfxURL.get(sermon.graphics[gw].id);const bg=`style="background:#000 url('${url}') center/cover no-repeat"`;
+    const mbar=`<span class="t-macro" style="background:${MAC_COLOR[s.macro||'']||'var(--mac-none)'}"></span>`;
+    if(gw==='title'&&s.type!=='scripture')return `<div class="thumb kp gfx" ${bg}>${mbar}</div>`;
+    return thumbBodyPlain(s).replace(/^<div class="thumb ([^"]*)">/,`<div class="thumb $1 gfx" ${bg}>`);
+  }
+  return thumbBodyPlain(s);
+}
+function thumbBodyPlain(s){
   const bar=`<span class="t-macro" style="background:${MAC_COLOR[s.macro||'']||'var(--mac-none)'}"></span>`;
   if(s.type==='logo')return `<div class="thumb logo">${bar}<div class="t-main">CCCOG</div><div class="t-sub">Logo slide</div></div>`;
   if(s.type==='scripture'){
@@ -941,6 +1001,9 @@ function thumbBody(s){
   }
   return `<div class="thumb kp">${bar}<div class="t-main">${esc(s.text)||'&nbsp;'}</div></div>`;
 }
+function anyGfx(){return haveGfx('title')||haveGfx('bg')}
+function gfxOptions(s){const cur=s.graphic||'auto';const autoIs=(()=>{const k=s.graphic;s.graphic='auto';const g=graphicOf(s);s.graphic=k;return g})();
+  return [['auto','Automatic ('+GFX_NAME[autoIs]+')'],['title','Title graphic'],['bg','Background'],['none','None']].filter(([v])=>v==='auto'||v==='none'||haveGfx(v)).map(([v,t])=>`<option value="${v}"${v===cur?' selected':''}>${esc(t)}</option>`).join('')}
 function typeOptions(sel){return TYPES.map(t=>`<option value="${t.id}"${t.id===sel?' selected':''}>${esc(t.label)}</option>`).join('')}
 function macroOptions(sel){return ['',...MACROS].map(m=>`<option value="${esc(m)}"${m===(sel||'')?' selected':''}>${m?esc(m):'No macro'}</option>`).join('')}
 function statusChip(s){
@@ -959,8 +1022,10 @@ function editorHTML(s,i,AUTO){
         <span class="sel"><label for="ty-${s.id}">Type</label><select id="ty-${s.id}" data-f="type">${typeOptions(s.type)}</select></span>
         <span class="sel lbl"><span class="dot" style="background:${cssColor(LABEL_COLORS[labelOf(s,AUTO)])}"></span><label for="lb-${s.id}">Label</label><input id="lb-${s.id}" data-f="label" value="${esc(labelOf(s,AUTO))}" placeholder="${esc(AUTO[s.id]||'No label')}"></span>
         <span class="sel">${macroDot(s.macro)}<label for="mc-${s.id}">Macro</label><select id="mc-${s.id}" data-f="macro">${macroOptions(s.macro)}</select></span>
+        ${anyGfx()?`<span class="sel"><label for="gx-${s.id}">Graphic</label><select id="gx-${s.id}" data-f="graphic">${gfxOptions(s)}</select></span>`:''}
         ${s.manual?'<span class="manual">set by hand</span>':''}
       </div>
+      ${graphicOf(s)==='title'&&s.type!=='scripture'?'<div class="note">The title graphic shows instead of this text. The text stays on the slide, invisible, so the stage display still shows it.</div>':''}
       ${isScr?`
       <div class="row">
         <input class="ref" id="rf-${s.id}" data-f="ref" value="${esc(s.ref)}" placeholder="Acts 9:1–9" aria-label="Reference">
@@ -1012,13 +1077,43 @@ function render(){
         <span class="mini">${thumbBody(s)}</span>
         <span class="c-text"><b>${esc(title)}</b><small${sub.w?' class="warn"':''}>${esc(sub.t)}</small></span>
         <span class="c-label">${lab?`<span style="background:${LABEL_COLORS[lab]?cssColor(LABEL_COLORS[lab]):'#4a4f5a'}">${esc(lab)}</span>`:''}</span>
+        <span class="c-gfx">${anyGfx()?(()=>{const g=graphicOf(s);return g==='none'?'<span class="hint">—</span>':`<span class="gtag">${esc(GFX_NAME[g])}</span>`})():''}</span>
         <span class="c-macro">${s.macro?macroDot(s.macro)+esc(s.macro):'<span class="hint">No macro</span>'}</span>
       </button>
       ${open?editorHTML(s,i,AUTO):''}
     </li>`}).join('');
   renderAll();
 }
-function renderAll(){renderLegend();renderScriptureBar();renderChecklist();renderBanner();renderNotesStatus()}
+function renderGfx(){
+  const slot=(which,title,help)=>{const g=sermon.graphics&&sermon.graphics[which];const ok=haveGfx(which);
+    return `<div class="gslot" data-slot="${which}">
+      <label class="gpic${ok?'':' empty'}" ${ok?`style="background-image:url('${gfxURL.get(g.id)}')"`:''}>${ok?'':'<span>Choose picture…</span>'}<input type="file" accept="image/jpeg,image/png" data-gfx="${which}" hidden></label>
+      <div class="ginfo"><b>${title}</b><span class="hint">${help}</span>
+        ${ok?`<span class="gname">${esc(g.name)} · ${g.w}×${g.h}</span><span class="row"><button class="btn sm" type="button" data-gpick="${which}">Change…</button><button class="btn sm ghost" type="button" data-gdel="${which}">Remove</button></span>`
+          :(g?`<span class="gname warn">${esc(g.name)} isn’t on this computer. Choose it again.</span>`:'')}
+      </div></div>`};
+  $('#gfxPane').innerHTML=`<div class="pane-head"><h2 id="gfxH">Series graphics</h2><span class="hint">Optional · 1920×1080 JPG or PNG · they go inside the download</span></div>
+    <div class="gslots">${slot('title','Title graphic','Series name and this week’s title. Goes on the Title slide.')}${slot('bg','Background graphic','Series name in the corner. Goes behind key points, statements and scripture.')}</div>`;
+}
+async function setGraphic(which,file){
+  if(!file||!/^image\/(jpeg|png)$/.test(file.type)){toast('Choose a JPG or PNG picture.');return}
+  const url=URL.createObjectURL(file);const img=new Image();
+  await new Promise(ok=>{img.onload=ok;img.onerror=ok;img.src=url});
+  const id='g'+Date.now().toString(36)+uid().slice(0,4);
+  try{await idbPut(id,file)}catch(e){toast('This browser couldn’t keep the picture; it will work until you close the page.')}
+  gfxBlob.set(id,file);gfxURL.set(id,url);
+  sermon.graphics=sermon.graphics||{};sermon.graphics[which]={id,name:file.name,w:img.naturalWidth||1920,h:img.naturalHeight||1080};
+  if(img.naturalWidth&&(img.naturalWidth/img.naturalHeight).toFixed(2)!=='1.78')toast('Heads up: that picture isn’t 16:9, so ProPresenter may crop or letterbox it.');
+  render();markDirty();
+}
+$('#gfxPane').addEventListener('change',e=>{const w=e.target.dataset.gfx;if(w)setGraphic(w,e.target.files[0])});
+$('#gfxPane').addEventListener('click',e=>{
+  const p=e.target.closest('[data-gpick]');if(p){$(`#gfxPane input[data-gfx="${p.dataset.gpick}"]`).click();return}
+  const d=e.target.closest('[data-gdel]');if(d){delete sermon.graphics[d.dataset.gdel];render();markDirty()}
+});
+$('#gfxPane').addEventListener('dragover',e=>{if(e.target.closest('.gslot'))e.preventDefault()});
+$('#gfxPane').addEventListener('drop',e=>{const sl=e.target.closest('.gslot');if(!sl)return;e.preventDefault();setGraphic(sl.dataset.slot,e.dataTransfer.files[0])});
+function renderAll(){renderGfx();renderLegend();renderScriptureBar();renderChecklist();renderBanner();renderNotesStatus()}
 function totals(){
   let slides=0,need=0;const by={};
   sermon.slides.forEach(s=>{const c=slideCount(s);slides+=c;by[s.macro||'']=(by[s.macro||'']||0)+c;
@@ -1035,11 +1130,12 @@ function renderChecklist(){
   const items=sermon.slides.length;
   const step1=has?{c:'done',sub:`${items} items · ${t.slides} slides`}:{c:'todo',sub:'Paste the text message on the left'};
   const step2=!has?{c:'',sub:'After the notes'}:!hasScr?{c:'done',sub:'No scripture this week'}:t.need?{c:'todo',sub:`${t.need} verse slide${t.need===1?'':'s'} need text`,link:true}:{c:'done',sub:'Every verse slide has its text'};
-  const name=has?presName()+'.pro':'';
+  const bundle=has&&sermon.slides.some(s=>graphicOf(s)!=='none');
+  const name=has?presName()+(bundle?'.probundle':'.pro'):'';
   $('#checklist').innerHTML=`
     <li class="${step1.c}"><span class="step"><span class="n">${step1.c==='done'?'✓':'1'}</span>Notes</span><span class="sub">${esc(step1.sub)}</span></li>
     <li class="${step2.c}"><span class="step"><span class="n">${step2.c==='done'?'✓':'2'}</span>Verse text</span><span class="sub">${esc(step2.sub)}</span>${step2.link?'<a href="#scrBar" class="sub" style="color:var(--accent);font-weight:500">Open BibleGateway, then paste ↓</a>':''}</li>
-    <li><span class="step"><span class="n">3</span>Download</span>${has?`<button class="btn primary dl" type="button" id="dlPro">Download ${esc(name)}</button><span class="sub">Drag it into ProPresenter, or use File › Import.</span>`:'<span class="sub">After the notes</span>'}</li>`;
+    <li><span class="step"><span class="n">3</span>Download</span>${has?`<button class="btn primary dl" type="button" id="dlPro">Download ${esc(name)}</button><span class="sub">${bundle?'Bundle: slides plus your series graphics. In ProPresenter use File › Import.':'Drag it into ProPresenter, or use File › Import.'}</span>`:'<span class="sub">After the notes</span>'}</li>`;
 }
 function renderBanner(){
   const stale=sermon.slides.length&&sermon.builtWith!==APP_VERSION&&(sermon.notes||'').trim();
@@ -1129,6 +1225,7 @@ $('#cues').addEventListener('change',e=>{
     if(s.type==='scripture'&&was!=='scripture'&&!s.ref){const m=(s.text||'').match(REF_RE);if(m&&/\d+:\d+/.test(m[1])){const r=parseRef(m[1]);s.ref=r.ref;s.trans=r.trans}}
     render();markDirty()}
   if(f==='macro'){s.macro=e.target.value;s.manual=s.macro!==(settings.map[s.type]||'');render();markDirty()}
+  if(f==='graphic'){s.graphic=e.target.value==='auto'?undefined:e.target.value;render();markDirty()}
 });
 $('#cues').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const li=b.closest('.cue');const i=sermon.slides.findIndex(s=>s.id===li.dataset.id);if(i<0)return;
@@ -1177,9 +1274,19 @@ document.addEventListener('click',e=>{const m=$('#moreMenu');if(m.open&&!m.conta
 $('#importSermon').addEventListener('click',()=>{$('#moreMenu').open=false});
 
 /* ---------- export ---------- */
+function gfxFile(which){
+  const g=sermon.graphics[which];const ext=(g.name.match(/\.(jpe?g|png)$/i)||[,'jpg'])[1].toLowerCase();
+  let base=g.name.replace(/\.[^.]+$/,'').replace(/[\/\\:*?"<>|]+/g,'-').trim()||which;
+  const other=sermon.graphics[which==='title'?'bg':'title'];
+  if(which==='bg'&&other&&haveGfx('title')&&other.name.replace(/\.[^.]+$/,'').trim()===base)base+=' (background)';
+  return {file:base+'.'+ext,fmt:ext==='jpeg'?'jpg':ext,w:g.w,h:g.h,which};
+}
 function exportItems(){
   const items=[];const AUTO=autoLabels();
+  const push0=items.push.bind(items);
   for(const s of sermon.slides){
+    const gw=graphicOf(s);const picture=gw==='none'?null:gfxFile(gw);
+    items.push=(it)=>push0(picture?Object.assign(it,{picture,hideText:gw==='title'&&it.kind==='text'}):it);
     const macro=s.macro||'';const label=labelOf(s,AUTO).trim();const labelColor=LABEL_COLORS[label]||null;
     if(s.type==='logo'){items.push({kind:'logo',macro,label,labelColor});continue}
     if(s.type==='scripture'){
@@ -1189,7 +1296,9 @@ function exportItems(){
       continue;
     }
     if((s.text||'').trim())items.push({kind:'text',macro,label,labelColor,text:(s.type==='point'||s.type==='title')?noEndPeriod(s.text.replace(/\r/g,'').trim()):s.text.replace(/\r/g,'').trim()});
+    else if(picture)items.push({kind:'text',macro,label,labelColor,text:''});
   }
+  items.push=push0;
   return items;
 }
 function exportText(){
@@ -1201,7 +1310,12 @@ function saveFile(filename,blob){
 function downloadPro(){
   if(!tpl){toast('The ProPresenter template didn’t load. Reload the page.');return}
   if(!sermon.slides.length){toast('Paste the notes first.');return}
-  try{const name=presName();saveFile(name+'.pro',new Blob([PRO.buildPresentation(tpl,name,exportItems())],{type:'application/octet-stream'}))}
+  try{const name=presName();const items=exportItems();const used=[...new Map(items.filter(i=>i.picture).map(i=>[i.picture.file,i.picture])).values()];
+    const pro=PRO.buildPresentation(tpl,name,items);
+    if(!used.length){saveFile(name+'.pro',new Blob([pro],{type:'application/octet-stream'}));return}
+    Promise.all(used.map(async m=>({name:m.file,data:new Uint8Array(await gfxBlob.get(sermon.graphics[m.which].id).arrayBuffer())})))
+      .then(files=>saveFile(name+'.probundle',new Blob([PRO.zip([...files,{name:name+'.pro',data:pro}])],{type:'application/octet-stream'})))
+      .catch(e=>toast('Couldn’t add the graphics: '+((e&&e.message)||'unknown error')))}
   catch(e){toast('Couldn’t build the file: '+((e&&e.message)||'unknown error'))}
 }
 async function copy(text,label){
@@ -1223,14 +1337,14 @@ async function saveSettings(){
 
 /* ---------- sermons ---------- */
 // Saved sermons live in this browser.
-function sermonDoc(){return {id:sermon.id,title:titleText()||'Untitled sermon',date:sermon.date||'',notes:sermon.notes,slides:clone(sermon.slides),verses:clone(sermon.verses),trans:sermon.trans||'NIV',builtWith:sermon.builtWith||'',handEdited:!!sermon.handEdited,updatedAt:sermon.updatedAt}}
+function sermonDoc(){return {id:sermon.id,title:titleText()||'Untitled sermon',date:sermon.date||'',notes:sermon.notes,graphics:clone(sermon.graphics||{}),slides:clone(sermon.slides),verses:clone(sermon.verses),trans:sermon.trans||'NIV',builtWith:sermon.builtWith||'',handEdited:!!sermon.handEdited,updatedAt:sermon.updatedAt}}
 const store={
   async list(){const all=lsGet('ssb-sermons')||{};return Object.values(all).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))},
   async get(id){return (lsGet('ssb-sermons')||{})[id]||null},
   async put(doc){const all=lsGet('ssb-sermons')||{};all[doc.id]=doc;lsSet('ssb-sermons',all);if(!lsGet('ssb-sermons'))throw {message:'This browser won’t let the page save. Use More › Save sermon file instead.'}},
   async del(id){const all=lsGet('ssb-sermons')||{};delete all[id];lsSet('ssb-sermons',all)}
 };
-function loadDoc(x,fallbackId){sermon=normalizeSermon({id:x.id||fallbackId||newSermon('').id,date:x.date||'',notes:x.notes||'',slides:x.slides||[],verses:x.verses||{},trans:x.trans||'NIV',builtWith:x.builtWith||'',handEdited:!!x.handEdited,updatedAt:x.updatedAt||0});openPaste.clear();openId=null;loadIntoUI()}
+function loadDoc(x,fallbackId){sermon=normalizeSermon({id:x.id||fallbackId||newSermon('').id,date:x.date||'',notes:x.notes||'',slides:x.slides||[],verses:x.verses||{},trans:x.trans||'NIV',builtWith:x.builtWith||'',handEdited:!!x.handEdited,updatedAt:x.updatedAt||0,graphics:x.graphics||{}});openPaste.clear();openId=null;loadIntoUI()}
 async function saveSermon(){
   sermon.notes=$('#notes').value;sermon.updatedAt=Date.now();lsSet('ssb-draft2',sermon);
   try{
@@ -1268,9 +1382,10 @@ $('#importSermon').addEventListener('change',async e=>{
     loadDoc(x);lsSet('ssb-draft2',sermon);$('#saveStatus').textContent='Opened from file';$('#savedDlg').close();toast('Opened “'+(x.title||'sermon')+'”. Use More › Save this sermon to keep it in this browser too.')}
   catch(err){toast('That file isn’t a sermon file from this app.')}
 });
-function startNew(){sermon=newSermon('');openPaste.clear();openId=null;loadIntoUI();$('#saveStatus').textContent='';$('#notes').focus()}
+function startNew(){const keepBg=sermon&&sermon.graphics&&sermon.graphics.bg;sermon=newSermon('');if(keepBg)sermon.graphics={bg:keepBg};openPaste.clear();openId=null;loadIntoUI();$('#saveStatus').textContent='';$('#notes').focus()}
 $('#newSermon').addEventListener('click',()=>{$('#savedDlg').close();startNew()});
-function loadIntoUI(){$('#notes').value=sermon.notes||'';$('#sermonDate').value=sermon.date||'';render()}
+function loadIntoUI(){$('#notes').value=sermon.notes||'';$('#sermonDate').value=sermon.date||'';render();
+  const gs=Object.values(sermon.graphics||{});if(gs.length)Promise.all(gs.map(loadGraphic)).then(()=>render())}
 
 /* ---------- boot ---------- */
 (function boot(){
