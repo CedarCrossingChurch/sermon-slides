@@ -196,6 +196,12 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
 .ginfo .gname{font-family:var(--f-mono);font-size:12px;overflow-wrap:anywhere}
 .ginfo .gname.warn{color:var(--warn);font-family:inherit}
 .ginfo .row{display:flex;gap:6px;flex-wrap:wrap}
+.pco-pane{padding:12px 14px}
+.pco-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.pco-row h2{margin:0 auto 0 0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pco-row select{min-width:0;max-width:100%;flex:1 1 260px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px}
+.pco-msg{margin:8px 0 0;font-size:13px;color:var(--muted)}
+.pco-msg .warn,.status .warn{color:var(--warn)}
 .cue-row .num{padding:0}
 .cue-row .mini .thumb{width:96px;padding:4px 6px;border-radius:4px}
 .cue-row .mini .thumb .t-main{font-size:8px;-webkit-line-clamp:3}
@@ -231,7 +237,7 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
   <header class="top">
     <div class="brand">
       <h1>Sermon Slide Builder</h1>
-      <span class="ver" id="appVersion">Version 1.20</span>
+      <span class="ver" id="appVersion">Version 1.21</span>
     </div>
     <div class="bar">
       <label class="field-inline" for="sermonDate">Sunday <input type="date" id="sermonDate"></label>
@@ -247,6 +253,7 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
           <hr>
           <button type="button" role="menuitem" data-m="copy">Copy slide text</button>
           <button type="button" role="menuitem" data-m="macros">Macros…</button>
+          <button type="button" role="menuitem" data-m="pco">Planning Center setup…</button>
         </div>
       </details>
       <input type="file" id="importSermon" accept=".json,application/json" hidden>
@@ -269,6 +276,7 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
     </section>
 
     <div class="right">
+      <section class="pane pco-pane" id="pcoPane" aria-labelledby="pcoPaneH" hidden></section>
       <ol class="checklist" id="checklist" aria-label="This week’s steps"></ol>
       <section class="pane gfx-pane" id="gfxPane" aria-labelledby="gfxH"></section>
       <section class="pane scr-pane" id="scrBar" aria-labelledby="scrH" hidden></section>
@@ -306,6 +314,15 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
     <div class="row"><button class="btn" id="newSermon" type="button">Start a new sermon</button></div>
     <ul class="saved" id="savedList"></ul>
     <p class="hint">Sermons saved here stay in this browser. To move one to another computer, use More › Save sermon file, then More › Open sermon file there.</p>
+  </div>
+</dialog>
+
+<dialog id="pcoDlg" aria-labelledby="pcoH">
+  <div class="dlg-head"><h2 id="pcoH">Planning Center</h2><button class="btn ghost" type="button" data-close>Close</button></div>
+  <div class="dlg-body">
+    <p class="hint" style="margin-top:0">Paste the web app link of the church’s “Sermon Slides - Planning Center” script (Apps Script › Deploy › Manage deployments). It ends in <code>/exec</code>. It’s kept in this browser only, not on the website.</p>
+    <input id="pcoUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit">
+    <div class="row" style="margin-top:10px;display:flex;gap:8px;align-items:center"><button class="btn primary" type="button" id="pcoSave">Save and test</button><button class="btn ghost" type="button" id="pcoForget">Disconnect</button><span class="status" id="pcoTest"></span></div>
   </div>
 </dialog>
 
@@ -589,7 +606,7 @@ ARE YOU WILLING TO STEP IN?`;
 
 let settings={map:Object.assign({},DEFAULT_MAP)};
 let sermon=null;
-const APP_VERSION='1.20';
+const APP_VERSION='1.21';
 let openId=null;
 const openPaste=new Set();
 
@@ -1113,7 +1130,66 @@ $('#gfxPane').addEventListener('click',e=>{
 });
 $('#gfxPane').addEventListener('dragover',e=>{if(e.target.closest('.gslot'))e.preventDefault()});
 $('#gfxPane').addEventListener('drop',e=>{const sl=e.target.closest('.gslot');if(!sl)return;e.preventDefault();setGraphic(sl.dataset.slot,e.dataTransfer.files[0])});
-function renderAll(){renderGfx();renderLegend();renderScriptureBar();renderChecklist();renderBanner();renderNotesStatus()}
+/* ---------- Planning Center, through the church's Apps Script go-between ---------- */
+let pcoPlans=null,pcoBusy='',pcoMsg='';
+function pcoURL(){return lsGet('ssb-pco-url')||''}
+async function pcoCall(body){
+  const url=pcoURL();if(!url)throw new Error('Planning Center isn’t set up on this computer (More › Planning Center setup).');
+  const r=await fetch(url,{method:'POST',body:JSON.stringify(body)}); // text/plain: no preflight
+  if(!r.ok)throw new Error('The go-between answered '+r.status+'.');
+  let j;try{j=await r.json()}catch(e){throw new Error('The go-between didn’t answer properly. Check that it’s deployed with access for Anyone.')}
+  if(j.error)throw new Error(j.error);return j;
+}
+function shortDate(iso){const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+function renderPco(){
+  const pane=$('#pcoPane');if(!pcoURL()){pane.hidden=true;return}pane.hidden=false;
+  const opts=(pcoPlans||[]).map(p=>`<option value="${p.date}"${p.date===sermon.date?' selected':''}>${esc(shortDate(p.date)+' · '+(p.sermon?p.sermon.replace(/^[A-Za-z]+ \d{1,2}, \d{4}\s*[_–—-]\s*/,''):'no Teaching item yet')+(p.serviceType?' ('+p.serviceType+')':''))}</option>`).join('');
+  pane.innerHTML=`<div class="pco-row"><h2 id="pcoPaneH">Planning Center</h2>
+    <select id="pcoSunday" aria-label="Sunday in Planning Center">${pcoPlans?(opts||'<option value="">No upcoming plans</option>'):'<option value="">'+(pcoBusy==='plans'?'Loading Sundays…':'Sundays not loaded')+'</option>'}${pcoPlans&&!pcoPlans.some(p=>p.date===sermon.date)&&sermon.date?`<option value="${sermon.date}" selected>${esc(shortDate(sermon.date))} (the Sunday above)</option>`:''}</select>
+    <button class="btn primary" type="button" id="pcoPull"${pcoBusy?' disabled':''}>${pcoBusy==='sermon'?'Pulling…':'Pull from Planning Center'}</button>
+    <button class="btn ghost sm" type="button" id="pcoReload"${pcoBusy?' disabled':''} title="Reload the list of Sundays">↻</button></div>
+    ${pcoMsg?`<p class="pco-msg">${pcoMsg}</p>`:''}`;
+}
+async function pcoLoadPlans(){
+  pcoBusy='plans';pcoMsg='';renderPco();
+  try{pcoPlans=(await pcoCall({action:'plans'})).plans||[]}catch(e){pcoMsg='<span class="warn">'+esc(e.message)+'</span>'}
+  pcoBusy='';renderPco();
+}
+function b64ToFile(b64,name,type){const bin=atob(b64);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new File([u],name,{type})}
+async function pcoPull(){
+  const date=($('#pcoSunday')&&$('#pcoSunday').value)||sermon.date;
+  if(!date){toast('Pick a Sunday first.');return}
+  if(sermon.handEdited&&sermon.slides.length&&!confirm('You’ve edited these slides by hand. Pulling from Planning Center replaces the notes and rebuilds the slides. Go ahead?'))return;
+  pcoBusy='sermon';pcoMsg='';renderPco();
+  try{
+    const r=await pcoCall({action:'sermon',date});
+    sermon.date=date;$('#sermonDate').value=date;
+    const title=(r.title||'').trim();const notes=(r.notes||'').trim();
+    const text=(title&&!notes.toLowerCase().startsWith(title.toLowerCase())?title+'\n':'')+notes;
+    $('#notes').value=text;rebuild();
+    const pics=r.pictures||[];const got=[];
+    if(pics.length){
+      const isBg=n=>/blank|background|\bbg\b|lower|corner|backdrop/i.test(n),isTitle=n=>/title|main|cover|week/i.test(n)&&!isBg(n);
+      let t=pics.find(p=>isTitle(p.name)),b=pics.find(p=>isBg(p.name));
+      const rest=pics.filter(p=>p!==t&&p!==b);if(!t&&rest.length)t=rest.shift();if(!b&&rest.length)b=rest.shift();
+      if(t){await setGraphic('title',b64ToFile(t.data,t.name,t.type));got.push('title graphic')}
+      if(b){await setGraphic('bg',b64ToFile(b.data,b.name,b.type));got.push('background')}
+    }
+    pcoMsg=`<span style="color:var(--ok)">✓</span> Pulled “${esc(title||'the Teaching item')}” from ${esc(r.serviceType||'Planning Center')}`+(got.length?` with the ${got.join(' and ')}`:'')+'.'+(r.pictureError?` <span class="warn">Pictures: ${esc(r.pictureError)}</span>`:'');
+  }catch(e){pcoMsg='<span class="warn">'+esc(e.message)+'</span>'}
+  pcoBusy='';render();
+}
+$('#pcoPane').addEventListener('click',e=>{if(e.target.closest('#pcoPull'))pcoPull();if(e.target.closest('#pcoReload'))pcoLoadPlans()});
+$('#pcoPane').addEventListener('change',e=>{if(e.target.id==='pcoSunday'&&e.target.value){sermon.date=e.target.value;$('#sermonDate').value=sermon.date;markDirty();renderChecklist()}});
+$('#pcoSave').addEventListener('click',async()=>{
+  const u=$('#pcoUrl').value.trim();
+  if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(u)){$('#pcoTest').textContent='That doesn’t look like an Apps Script web app link (it should end in /exec).';return}
+  lsSet('ssb-pco-url',u);$('#pcoTest').textContent='Testing…';
+  try{await pcoCall({action:'ping'});$('#pcoTest').textContent='✓ Connected';pcoPlans=null;renderPco();pcoLoadPlans()}
+  catch(e){$('#pcoTest').textContent=e.message}
+});
+$('#pcoForget').addEventListener('click',()=>{localStorage.removeItem('ssb-pco-url');pcoPlans=null;pcoMsg='';$('#pcoUrl').value='';$('#pcoTest').textContent='Disconnected on this computer.';renderPco()});
+function renderAll(){renderPco();renderGfx();renderLegend();renderScriptureBar();renderChecklist();renderBanner();renderNotesStatus()}
 function totals(){
   let slides=0,need=0;const by={};
   sermon.slides.forEach(s=>{const c=slideCount(s);slides+=c;by[s.macro||'']=(by[s.macro||'']||0)+c;
@@ -1269,6 +1345,7 @@ $('#moreMenu').addEventListener('click',e=>{
   if(m==='file')saveSermonFile();
   if(m==='copy')sermon.slides.length?copy(exportText(),'Slide text'):toast('Paste the notes first.');
   if(m==='macros'){renderMacros();$('#macroDlg').showModal()}
+  if(m==='pco'){$('#pcoUrl').value=pcoURL();$('#pcoTest').textContent='';$('#pcoDlg').showModal()}
 });
 document.addEventListener('click',e=>{const m=$('#moreMenu');if(m.open&&!m.contains(e.target))m.open=false});
 $('#importSermon').addEventListener('click',()=>{$('#moreMenu').open=false});
@@ -1394,6 +1471,7 @@ function loadIntoUI(){$('#notes').value=sermon.notes||'';$('#sermonDate').value=
   if(draft&&Array.isArray(draft.slides)){sermon=normalizeSermon(draft);$('#saveStatus').textContent='Draft restored'}
   else{sermon=newSermon(EXAMPLE);sermon.date='2026-10-25';sermon.slides=parseNotes(EXAMPLE);sermon.builtWith=APP_VERSION;$('#saveStatus').textContent='Example: Oct 25 notes'}
   loadIntoUI();
+  if(pcoURL())pcoLoadPlans();
 })();
 
 window.addEventListener('beforeunload',()=>{if(sermon)lsSet('ssb-draft2',sermon)});
