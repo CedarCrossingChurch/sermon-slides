@@ -228,6 +228,69 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
 .editor .done-row .spacer{flex:1}
 .slides-foot{align-items:center}
 .slides-foot .status{margin-left:auto}
+
+/* ---- layout switch ---- */
+.layout-switch{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel)}
+.layout-switch button{border:0;background:transparent;color:var(--muted);font:inherit;font-size:12.5px;padding:7px 11px;cursor:pointer}
+.layout-switch button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);font-weight:600}
+.pp-only{display:none!important}
+/* ---- ProPresenter layout ---- */
+:root[data-layout="pp"]{--bg:#0d0e11;--panel:#16181d;--ink:#e7e9ee;--muted:#8d93a0;--line:#2b2f38;--soft:#1d2027;--accent:#f0a447;--accent-ink:#1b1206;--warn:#f0b75c;--warn-bg:#2a2315;--ok:#5ad08f;--ok-bg:#1f3a2a;--bad:#ec8079;--bad-bg:#3a1a18;color-scheme:dark;--pp-card:200px}
+[data-layout="pp"] .classic-only{display:none!important}
+[data-layout="pp"] .pp-only{display:revert!important}
+[data-layout="pp"] .wrap{max-width:none;padding:0 16px 16px}
+[data-layout="pp"] main.grid{grid-template-columns:250px minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);align-items:start;gap:14px}
+[data-layout="pp"] .pp-side{grid-column:1;grid-row:1;display:flex!important;flex-direction:column;gap:2px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 8px;position:sticky;top:10px}
+[data-layout="pp"] .notes-pane{grid-column:1;grid-row:2}
+[data-layout="pp"] .notes-pane textarea{min-height:240px;height:320px;font-size:12px}
+[data-layout="pp"] .right{grid-column:2;grid-row:1/3;min-width:0}
+[data-layout="pp"] .pp-insp{grid-column:3;grid-row:1/3;display:block!important;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+.pp-cap{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:4px 8px 8px}
+.pp-step{display:flex;gap:10px;align-items:flex-start;text-align:left;width:100%;background:transparent;border:0;border-radius:8px;padding:9px 10px;color:var(--ink);font:inherit;cursor:pointer}
+.pp-step:hover{background:var(--soft)}
+.pp-step.now{background:var(--warn-bg);box-shadow:inset 3px 0 0 var(--accent)}
+.pp-step .n{width:22px;height:22px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;background:var(--soft);color:var(--muted)}
+.pp-step.done .n{background:var(--ok-bg);color:var(--ok)}
+.pp-step.now .n{background:var(--accent);color:var(--accent-ink);font-weight:700}
+.pp-step b{display:block;font-size:13.5px;font-weight:600}
+.pp-step small{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.pp-step small.warn{color:var(--warn)}
+.pp-dl{margin:6px 0 4px;width:100%}
+.pp-legend{margin-top:10px;padding:10px 8px 2px;border-top:1px solid var(--line);font-size:12px}
+[data-layout="pp"] .pp-grid-pane{display:block!important;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.pp-grid-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:12px}
+.pp-grid-head h2{margin:0;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.pp-grid-head .spacer{flex:1}
+.pp-size{display:flex;align-items:center;gap:6px}.pp-size input{width:100px;accent-color:var(--accent)}
+.pp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--pp-card),1fr));gap:12px}
+.pp-empty{color:var(--muted);margin:20px 4px}
+.pp-card{display:flex;flex-direction:column;padding:0;border:0;border-radius:6px;overflow:hidden;background:var(--soft);outline:1px solid var(--line);cursor:pointer;color:inherit;font:inherit;text-align:left}
+.pp-card:hover{outline-color:#4a505c}
+.pp-card.sel{outline:2px solid var(--accent);outline-offset:1px}
+.pp-th{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;background:#000}
+.pp-th>.thumb{width:100%!important;height:100%!important;border-radius:0!important}
+.pp-th.verse{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4%;padding:6% 8%;box-sizing:border-box;text-align:center;background:radial-gradient(120% 90% at 70% 20%,#2b2f38,#07080b)}
+.pp-th.verse .v{font-family:Georgia,serif;color:#fff;font-size:calc(var(--pp-card) * .055);line-height:1.25;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.pp-th.verse .r{font-weight:600;color:#f2c94c;font-size:calc(var(--pp-card) * .05)}
+.pp-th.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#111318;outline:1.5px dashed #6b5523;outline-offset:-6px}
+.pp-th.empty b{color:#f2c94c;font-size:14px}.pp-th.empty small{color:var(--muted);font-size:11px}
+.pp-bar{display:flex;align-items:center;gap:6px;padding:5px 8px;background:var(--lc);color:#fff;font-size:11.5px;font-weight:600;min-width:0}
+.pp-bar .num{font-family:var(--f-mono);opacity:.85}.pp-bar .lab{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pp-bar .mac{font-weight:500;opacity:.9;white-space:nowrap}
+.pp-insp .editor{flex-direction:column;border:0;padding:0;background:transparent}
+.pp-insp .editor .big,.pp-insp .editor .edit{flex:none!important;width:100%;max-width:none}.pp-insp .editor{gap:12px}
+.pp-card{align-items:stretch}.pp-bar{align-self:stretch;box-sizing:border-box;width:100%}.pp-th{display:block}.pp-th.verse,.pp-th.empty{display:flex}
+.pp-legend .legend,.pp-legend{display:flex;flex-wrap:wrap;gap:4px 10px}
+.pp-insp .cue{list-style:none;border:0;padding:0;margin:0;background:transparent}
+.pp-insp .row{flex-wrap:wrap}
+.pp-verses{margin-top:14px;border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.pp-verses .pp-cap{padding:0}
+.pp-verses .chips{display:flex;flex-wrap:wrap;gap:5px}
+.vchip{min-width:30px;padding:3px 6px;border-radius:4px;border:0;background:var(--soft);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.vchip.miss{box-shadow:inset 0 0 0 1px #6b5523;color:var(--warn)}
+.vchip.on{background:var(--accent);color:var(--accent-ink);font-weight:700;box-shadow:none}
+.pp-verses textarea{width:100%;box-sizing:border-box}
+@media (max-width:1100px){[data-layout="pp"] main.grid{grid-template-columns:220px minmax(0,1fr)}[data-layout="pp"] .pp-insp{grid-column:1/-1;grid-row:auto;position:static;max-height:none}}
+@media (max-width:760px){[data-layout="pp"] main.grid{grid-template-columns:minmax(0,1fr)}[data-layout="pp"] .pp-side,[data-layout="pp"] .notes-pane,[data-layout="pp"] .right{grid-column:1;grid-row:auto;position:static}}
 </style>
 
 <style>html{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -237,9 +300,10 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
   <header class="top">
     <div class="brand">
       <h1>Sermon Slide Builder</h1>
-      <span class="ver" id="appVersion">Version 1.22</span>
+      <span class="ver" id="appVersion">Version 1.23</span>
     </div>
     <div class="bar">
+      <div class="layout-switch" role="group" aria-label="Layout"><button type="button" data-layout="classic">Classic</button><button type="button" data-layout="pp">ProPresenter</button></div>
       <label class="field-inline" for="sermonDate">Sunday <input type="date" id="sermonDate"></label>
       <details class="more" id="moreMenu">
         <summary class="btn">More ▾</summary>
@@ -267,6 +331,7 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
   </div>
 
   <main class="grid">
+    <nav class="pp-only pp-side" id="ppSide" aria-label="This week’s steps"></nav>
     <section class="pane notes-pane" aria-labelledby="notesH">
       <div class="pane-head"><h2 id="notesH">Notes from the speaker</h2><span class="status" id="notesStatus"></span><button class="btn ghost sm" id="clearNotes" type="button">Clear</button></div>
       <textarea id="notes" spellcheck="false" placeholder="Paste the text message here…"></textarea>
@@ -277,10 +342,16 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
 
     <div class="right">
       <section class="pane pco-pane" id="pcoPane" aria-labelledby="pcoPaneH" hidden></section>
-      <ol class="checklist" id="checklist" aria-label="This week’s steps"></ol>
+      <ol class="checklist classic-only" id="checklist" aria-label="This week’s steps"></ol>
       <section class="pane gfx-pane" id="gfxPane" aria-labelledby="gfxH"></section>
       <section class="pane scr-pane" id="scrBar" aria-labelledby="scrH" hidden></section>
-      <section class="pane" aria-labelledby="slidesH">
+      <section class="pp-only pp-grid-pane" aria-labelledby="ppGridH">
+        <div class="pp-grid-head"><h2 id="ppGridH">Slides</h2><span class="hint" id="ppGridSub"></span><span class="spacer"></span>
+          <button class="btn sm" type="button" id="ppAddSlide">+ Text slide</button><button class="btn sm" type="button" id="ppAddScripture">+ Scripture</button>
+          <label class="hint pp-size">Size <input type="range" id="ppSize" min="150" max="320" step="10" value="200"></label></div>
+        <div class="pp-grid" id="ppGrid"></div>
+      </section>
+      <section class="pane classic-only" aria-labelledby="slidesH">
         <div class="pane-head">
           <h2 id="slidesH">Running order</h2>
           <div class="legend" id="legend"></div>
@@ -294,6 +365,7 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
         </div>
       </section>
     </div>
+    <aside class="pp-only pp-insp" id="ppInsp" aria-label="Selected slide"></aside>
   </main>
 </div>
 
@@ -606,7 +678,7 @@ ARE YOU WILLING TO STEP IN?`;
 
 let settings={map:Object.assign({},DEFAULT_MAP)};
 let sermon=null;
-const APP_VERSION='1.22';
+const APP_VERSION='1.23';
 let openId=null;
 const openPaste=new Set();
 
@@ -1097,7 +1169,7 @@ function render(){
         <span class="c-gfx">${anyGfx()?(()=>{const g=graphicOf(s);return g==='none'?'<span class="hint">—</span>':`<span class="gtag">${esc(GFX_NAME[g])}</span>`})():''}</span>
         <span class="c-macro">${s.macro?macroDot(s.macro)+esc(s.macro):'<span class="hint">No macro</span>'}</span>
       </button>
-      ${open?editorHTML(s,i,AUTO):''}
+      ${open&&LAYOUT!=='pp'?editorHTML(s,i,AUTO):''}
     </li>`}).join('');
   renderAll();
 }
@@ -1191,7 +1263,80 @@ $('#pcoSave').addEventListener('click',async()=>{
   catch(e){$('#pcoTest').textContent=e.message}
 });
 $('#pcoForget').addEventListener('click',()=>{lsSet('ssb-pco-url','off');pcoPlans=null;pcoMsg='';$('#pcoUrl').value='';$('#pcoTest').textContent='Disconnected on this computer.';renderPco()});
-function renderAll(){renderPco();renderGfx();renderLegend();renderScriptureBar();renderChecklist();renderBanner();renderNotesStatus()}
+/* ---------- ProPresenter layout: steps on the left, slide cards in the middle, the selected slide on the right ---------- */
+let LAYOUT=lsGet('ssb-layout')==='pp'?'pp':'classic';let ppSel=null,ppVerse=null,ppTimer=0;
+function applyLayout(){document.documentElement.dataset.layout=LAYOUT;document.querySelectorAll('.layout-switch [data-layout]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layout===LAYOUT)))}
+function setLayout(v){LAYOUT=v;lsSet('ssb-layout',v);if(v==='pp'&&openId){ppSel=openId}if(v==='classic'&&ppSel){openId=ppSel}applyLayout();render()}
+function ppSoon(){if(LAYOUT!=='pp')return;clearTimeout(ppTimer);ppTimer=setTimeout(renderPPGrid,150)}
+function renderPP(){if(LAYOUT!=='pp')return;renderPPSide();renderPPGrid();renderPPInsp()}
+function renderPPSide(){
+  const t=totals();const has=sermon.slides.length>0;const hasScr=sermon.slides.some(s=>s.type==='scripture');
+  const bundle=has&&sermon.slides.some(s=>graphicOf(s)!=='none');
+  const steps=[
+    {k:'sunday',t:'Sunday',d:sermon.date?longDate(sermon.date):'Pick the Sunday',done:!!sermon.date},
+    {k:'notes',t:'Notes',d:has?`${sermon.slides.length} items · ${t.slides} slides`:(pcoURL()?'Pull from Planning Center or paste':'Paste the text message'),done:has},
+    {k:'gfx',t:'Graphics',d:haveGfx('title')&&haveGfx('bg')?'Title + background':anyGfx()?(haveGfx('title')?'Title graphic':'Background'):'Optional',done:anyGfx(),opt:true},
+    {k:'verses',t:'Verse text',d:!has?'After the notes':!hasScr?'No scripture this week':t.need?`${t.need} slide${t.need===1?'':'s'} need text`:`${t.slides-0>0?'All verse slides filled':''}`,done:has&&(!hasScr||!t.need),warn:has&&hasScr&&t.need>0},
+  ];
+  let cur=steps.findIndex(x=>!x.done&&!x.opt);if(cur<0)cur=steps.length;
+  $('#ppSide').innerHTML=`<div class="pp-cap">This week</div>`+steps.map((x,i)=>`<button type="button" class="pp-step${i===cur?' now':''}${x.done?' done':''}" data-step="${x.k}"><span class="n">${x.done?'✓':i+1}</span><span><b>${x.t}</b><small${x.warn?' class="warn"':''}>${esc(x.d)}</small></span></button>`).join('')+
+    `<div class="pp-step${cur===steps.length?' now':''}"><span class="n">5</span><span><b>Download</b>${has?`<button class="btn primary pp-dl" type="button" id="ppDl">${bundle?'Download .probundle':'Download .pro'}</button><small>${esc(presName())}</small>`:'<small>After the notes</small>'}</span></div>`+
+    `<div class="pp-legend" id="ppLegend">${$('#legend').innerHTML}</div>`;
+}
+function ppThumb(it,s){
+  const gw=graphicOf(s);const bg=gw!=='none'?`background:#000 url('${gfxURL.get(sermon.graphics[gw].id)}') center/cover no-repeat;`:'';
+  if(it.kind==='bible'){
+    const ref=(it.ref||'').replace(/\s*\([A-Z]{2,6}\)$/,'');
+    if(!(it.text||'').trim())return `<div class="pp-th empty"><b>${esc(ref)}</b><small>needs verse text</small></div>`;
+    const t=it.text.length>150?it.text.slice(0,147)+'…':it.text;
+    return `<div class="pp-th verse" style="${bg}"><span class="v">${esc(t)}</span><span class="r">${esc(ref)}</span></div>`;
+  }
+  return `<div class="pp-th">${thumbBody(s)}</div>`;
+}
+function renderPPGrid(){
+  if(LAYOUT!=='pp')return;
+  const g=$('#ppGrid');
+  if(!sermon.slides.length){g.innerHTML=`<p class="pp-empty">No slides yet. ${pcoURL()?'Pull the Sunday from Planning Center, or paste':'Paste'} the speaker’s notes.</p>`;$('#ppGridSub').textContent='';return}
+  let items=[];try{items=exportItems()}catch(e){}
+  const t=totals();$('#ppGridSub').textContent=`${items.length} slides`+(t.need?` · ${t.need} waiting for verse text`:'');
+  g.innerHTML=items.map((it,n)=>{const s=find(it.src);if(!s)return '';
+    const sel=ppSel===s.id&&(it.kind!=='bible'||!ppVerse||ppVerse===it.vk);
+    const lc=LABEL_COLORS[it.label]?cssColor(LABEL_COLORS[it.label]):'#4a4f5a';
+    return `<button type="button" class="pp-card${sel?' sel':''}" data-sid="${s.id}"${it.vk?` data-vk="${esc(it.vk)}"`:''}>${ppThumb(it,s)}<span class="pp-bar" style="--lc:${lc}"><span class="num">${n+1}</span><span class="lab">${esc(it.label||'')}</span><span class="mac">${esc(it.macro||'')}</span></span></button>`}).join('');
+}
+function renderPPInsp(){
+  if(LAYOUT!=='pp')return;
+  const box=$('#ppInsp');const i=sermon.slides.findIndex(x=>x.id===ppSel);
+  if(i<0){ppSel=null;box.innerHTML=`<div class="pp-cap">Slide</div><p class="hint">Click a slide to edit its text, type, label, macro or graphic.</p>`;return}
+  const s=sermon.slides[i];const AUTO=autoLabels();
+  let verses='';
+  if(s.type==='scripture'){const ex=expandRef(s.ref);
+    if(!ex.error){const keys=ex.verses.map(x=>({k:vkey(ex.book,x.c,x.v),c:x.c,v:x.v}));if(!keys.some(x=>x.k===ppVerse))ppVerse=keys[0]&&keys[0].k;
+      const cur=keys.find(x=>x.k===ppVerse);
+      verses=`<div class="pp-verses"><div class="pp-cap">Verses · one slide each</div><div class="chips">${keys.map(x=>`<button type="button" class="vchip${x.k===ppVerse?' on':''}${(sermon.verses[x.k]||'').trim()?'':' miss'}" data-vsel="${esc(x.k)}">${x.v}</button>`).join('')}</div>
+        ${cur?`<label class="note" for="pv-${s.id}">${esc(ex.book)} ${cur.c}:${cur.v} text</label><textarea id="pv-${s.id}" class="txt" data-vk="${esc(cur.k)}" rows="4" placeholder="Fills in from the BibleGateway paste, or type it here">${esc(sermon.verses[cur.k]||'')}</textarea>`:''}</div>`}}
+  box.innerHTML=`<div class="pp-cap">Slide ${esc(labelOf(s,AUTO)||TYPE_LABEL[s.type]||'')}</div><div class="cue open" data-id="${s.id}">${editorHTML(s,i,AUTO)}</div>${verses}`;
+}
+$('#ppGrid').addEventListener('click',e=>{const c=e.target.closest('.pp-card');if(!c)return;ppSel=c.dataset.sid;ppVerse=c.dataset.vk||null;openId=ppSel;renderPPGrid();renderPPInsp();
+  (document.getElementById('tx-'+ppSel)||document.getElementById('pv-'+ppSel)||document.getElementById('rf-'+ppSel))?.focus({preventScroll:true})});
+$('#ppInsp').addEventListener('click',e=>{const v=e.target.closest('[data-vsel]');if(v){ppVerse=v.dataset.vsel;renderPPGrid();renderPPInsp();document.getElementById('pv-'+ppSel)?.focus()}});
+$('#ppInsp').addEventListener('input',e=>{const k=e.target.dataset.vk;if(!k)return;sermon.verses[k]=e.target.value;markDirty();ppSoon();clearTimeout(renderPPInsp._t);renderPPInsp._t=setTimeout(()=>{renderChecklist();renderPPSide();renderScriptureBar()},400)});
+$('#ppSide').addEventListener('click',e=>{
+  if(e.target.closest('#ppDl')){downloadPro();return}
+  const b=e.target.closest('[data-step]');if(!b)return;const k=b.dataset.step;
+  const go=el=>{if(!el)return;el.scrollIntoView({behavior:'smooth',block:'start'});const f=el.matches('textarea,input,select,button')?el:el.querySelector('textarea,select,input,button');f&&f.focus({preventScroll:true})};
+  if(k==='sunday')go(pcoURL()?$('#pcoPane'):$('#sermonDate'));
+  if(k==='notes')go($('#notes'));
+  if(k==='gfx')go($('#gfxPane'));
+  if(k==='verses')go($('#scrBar').hidden?$('#ppGrid'):$('#scrBar'));
+});
+$('#ppSize').addEventListener('input',e=>{document.documentElement.style.setProperty('--pp-card',e.target.value+'px');lsSet('ssb-pp-size',+e.target.value)});
+$('#ppAddSlide').addEventListener('click',()=>$('#addSlide').click());
+$('#ppAddScripture').addEventListener('click',()=>$('#addScripture').click());
+document.querySelectorAll('.layout-switch [data-layout]').forEach(b=>b.addEventListener('click',()=>setLayout(b.dataset.layout)));
+(()=>{const z=lsGet('ssb-pp-size');if(z){document.documentElement.style.setProperty('--pp-card',z+'px');$('#ppSize').value=z}})();
+applyLayout();
+function renderAll(){renderPco();renderGfx();renderLegend();renderScriptureBar();renderChecklist();renderBanner();renderNotesStatus();renderPP()}
 function totals(){
   let slides=0,need=0;const by={};
   sermon.slides.forEach(s=>{const c=slideCount(s);slides+=c;by[s.macro||'']=(by[s.macro||'']||0)+c;
@@ -1252,7 +1397,8 @@ $('#scrBar').addEventListener('click',e=>{
   const after=totals().need;
   toast(after?`Filled ${before-after} verse slides. ${after} still need text.`:`Filled all ${before} verse slides.`);
 });
-function refreshCue(id){
+function onCues(type,fn){$('#cues').addEventListener(type,fn);$('#ppInsp').addEventListener(type,fn)}
+function refreshCue(id){ppSoon();
   const li=document.querySelector(`.cue[data-id="${id}"]`);const s=find(id);if(!li||!s)return;
   const AUTO=autoLabels();
   const mini=li.querySelector('.mini');if(mini)mini.innerHTML=thumbBody(s);
@@ -1289,13 +1435,13 @@ $('#rebuildBtn').addEventListener('click',()=>{rebuild();toast(`Rebuilt with Ver
 $('#checklist').addEventListener('click',e=>{if(e.target.closest('#dlPro'))downloadPro()});
 
 /* ---------- events ---------- */
-$('#cues').addEventListener('input',e=>{
+onCues('input',e=>{
   const f=e.target.dataset.f;if(!f)return;const s=find(e.target.closest('.cue').dataset.id);if(!s)return;handEdit();
   if(f==='text'||f==='trans'){s[f]=e.target.value;refreshCue(s.id);markDirty()}
   if(f==='ref'){s.ref=e.target.value;refreshCue(s.id);markDirty()}
   if(f==='label'){s.label=e.target.value;refreshCue(s.id);markDirty()}
 });
-$('#cues').addEventListener('change',e=>{
+onCues('change',e=>{
   const f=e.target.dataset.f;if(!f)return;const s=find(e.target.closest('.cue').dataset.id);if(!s)return;handEdit();
   if(f==='ref'){const r=parseRef(s.ref);s.ref=r.ref;if(r.trans)s.trans=r.trans;render();markDirty()}
   if(f==='type'){
@@ -1305,16 +1451,16 @@ $('#cues').addEventListener('change',e=>{
   if(f==='macro'){s.macro=e.target.value;s.manual=s.macro!==(settings.map[s.type]||'');render();markDirty()}
   if(f==='graphic'){s.graphic=e.target.value==='auto'?undefined:e.target.value;render();markDirty()}
 });
-$('#cues').addEventListener('click',e=>{
+onCues('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const li=b.closest('.cue');const i=sermon.slides.findIndex(s=>s.id===li.dataset.id);if(i<0)return;
   const a=b.dataset.a,arr=sermon.slides,s=arr[i];let focus=null;
   if(a==='toggle'){openId=openId===s.id?null:s.id;render();if(openId){const el=document.querySelector(`.cue[data-id="${s.id}"]`);el&&el.scrollIntoView({block:'nearest'});(document.getElementById('tx-'+s.id)||document.getElementById('rf-'+s.id)||document.getElementById('ty-'+s.id))?.focus()}return}
-  if(a==='done'){openId=null;render();document.querySelector(`.cue[data-id="${s.id}"] .cue-row`)?.focus();return}
+  if(a==='done'){openId=null;if(LAYOUT==='pp'){ppSel=null}render();document.querySelector(`.cue[data-id="${s.id}"] .cue-row`)?.focus();return}
   handEdit();
   if(a==='up'&&i>0)[arr[i-1],arr[i]]=[arr[i],arr[i-1]];
   if(a==='down'&&i<arr.length-1)[arr[i+1],arr[i]]=[arr[i],arr[i+1]];
-  if(a==='del'){arr.splice(i,1);openPaste.delete(s.id);openId=null}
-  if(a==='insert'){const n=mk('text');arr.splice(i+1,0,n);openId=n.id;focus='tx-'+n.id}
+  if(a==='del'){arr.splice(i,1);openPaste.delete(s.id);openId=null;if(ppSel===s.id)ppSel=null}
+  if(a==='insert'){const n=mk('text');arr.splice(i+1,0,n);openId=n.id;ppSel=n.id;focus='tx-'+n.id}
   if(a==='paste'){if(openPaste.has(s.id))openPaste.delete(s.id);else{openPaste.add(s.id);focus='pa-'+s.id}render();if(focus)document.getElementById(focus)?.focus();return}
   if(a==='split'){
     const ta=document.getElementById('pa-'+s.id);const txt=ta?ta.value.trim():'';
@@ -1330,10 +1476,11 @@ $('#cues').addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   const m=$('#moreMenu');if(m.open){m.open=false;m.querySelector('summary').focus();return}
+  if(LAYOUT==='pp'&&ppSel&&!document.querySelector('dialog[open]')){ppSel=null;openId=null;render();return}
   if(openId&&!document.querySelector('dialog[open]')){const id=openId;openId=null;render();document.querySelector(`.cue[data-id="${id}"] .cue-row`)?.focus()}
 });
-$('#addSlide').addEventListener('click',()=>{handEdit();const n=mk('text');sermon.slides.push(n);openId=n.id;render();markDirty();document.getElementById('tx-'+n.id)?.focus()});
-$('#addScripture').addEventListener('click',()=>{handEdit();const n=mk('scripture');sermon.slides.push(n);openId=n.id;render();markDirty();document.getElementById('rf-'+n.id)?.focus()});
+$('#addSlide').addEventListener('click',()=>{handEdit();const n=mk('text');sermon.slides.push(n);openId=n.id;ppSel=n.id;render();markDirty();document.getElementById('tx-'+n.id)?.focus()});
+$('#addScripture').addEventListener('click',()=>{handEdit();const n=mk('scripture');sermon.slides.push(n);openId=n.id;ppSel=n.id;render();markDirty();document.getElementById('rf-'+n.id)?.focus()});
 $('#clearNotes').addEventListener('click',()=>{$('#notes').value='';rebuild();$('#notes').focus()});
 $('#sermonDate').addEventListener('change',e=>{sermon.date=e.target.value;markDirty();renderChecklist()});
 
@@ -1365,13 +1512,13 @@ function exportItems(){
   const push0=items.push.bind(items);
   for(const s of sermon.slides){
     const gw=graphicOf(s);const picture=gw==='none'?null:gfxFile(gw);
-    items.push=(it)=>push0(picture?Object.assign(it,{picture,hideText:gw==='title'&&it.kind==='text'}):it);
+    items.push=(it)=>{it.src=s.id;return push0(picture?Object.assign(it,{picture,hideText:gw==='title'&&it.kind==='text'}):it)};
     const macro=s.macro||'';const label=labelOf(s,AUTO).trim();const labelColor=LABEL_COLORS[label]||null;
     if(s.type==='logo'){items.push({kind:'logo',macro,label,labelColor});continue}
     if(s.type==='scripture'){
       const ex=expandRef(s.ref);if(ex.error)continue;
       const multi=ex.verses.length>1;
-      for(const x of ex.verses)items.push({kind:'bible',macro,label,labelColor,text:sermon.verses[vkey(ex.book,x.c,x.v)]||'',ref:`${ex.book} ${x.c}:${x.v} (${transOf(s)})`,groupKey:multi?s.id:'',groupName:multi?s.ref.replace(/[–—]/g,'-'):''});
+      for(const x of ex.verses)items.push({vk:vkey(ex.book,x.c,x.v),kind:'bible',macro,label,labelColor,text:sermon.verses[vkey(ex.book,x.c,x.v)]||'',ref:`${ex.book} ${x.c}:${x.v} (${transOf(s)})`,groupKey:multi?s.id:'',groupName:multi?s.ref.replace(/[–—]/g,'-'):''});
       continue;
     }
     if((s.text||'').trim())items.push({kind:'text',macro,label,labelColor,text:(s.type==='point'||s.type==='title')?noEndPeriod(s.text.replace(/\r/g,'').trim()):s.text.replace(/\r/g,'').trim()});
