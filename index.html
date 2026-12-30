@@ -237,7 +237,7 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
   <header class="top">
     <div class="brand">
       <h1>Sermon Slide Builder</h1>
-      <span class="ver" id="appVersion">Version 1.21</span>
+      <span class="ver" id="appVersion">Version 1.22</span>
     </div>
     <div class="bar">
       <label class="field-inline" for="sermonDate">Sunday <input type="date" id="sermonDate"></label>
@@ -320,7 +320,7 @@ main.grid{grid-template-columns:minmax(0,360px) minmax(0,1fr)}
 <dialog id="pcoDlg" aria-labelledby="pcoH">
   <div class="dlg-head"><h2 id="pcoH">Planning Center</h2><button class="btn ghost" type="button" data-close>Close</button></div>
   <div class="dlg-body">
-    <p class="hint" style="margin-top:0">Paste the web app link of the church’s “Sermon Slides - Planning Center” script (Apps Script › Deploy › Manage deployments). It ends in <code>/exec</code>. It’s kept in this browser only, not on the website.</p>
+    <p class="hint" style="margin-top:0">Paste the web app link of the church’s “Sermon Slides - Planning Center” script (Apps Script › Deploy › Manage deployments). It ends in <code>/exec</code>. The church’s link is built in, so you only need this to use a different one. Disconnect turns Planning Center off on this computer.</p>
     <input id="pcoUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit">
     <div class="row" style="margin-top:10px;display:flex;gap:8px;align-items:center"><button class="btn primary" type="button" id="pcoSave">Save and test</button><button class="btn ghost" type="button" id="pcoForget">Disconnect</button><span class="status" id="pcoTest"></span></div>
   </div>
@@ -606,7 +606,7 @@ ARE YOU WILLING TO STEP IN?`;
 
 let settings={map:Object.assign({},DEFAULT_MAP)};
 let sermon=null;
-const APP_VERSION='1.21';
+const APP_VERSION='1.22';
 let openId=null;
 const openPaste=new Set();
 
@@ -1132,7 +1132,9 @@ $('#gfxPane').addEventListener('dragover',e=>{if(e.target.closest('.gslot'))e.pr
 $('#gfxPane').addEventListener('drop',e=>{const sl=e.target.closest('.gslot');if(!sl)return;e.preventDefault();setGraphic(sl.dataset.slot,e.dataTransfer.files[0])});
 /* ---------- Planning Center, through the church's Apps Script go-between ---------- */
 let pcoPlans=null,pcoBusy='',pcoMsg='';
-function pcoURL(){return lsGet('ssb-pco-url')||''}
+// The church's go-between, built in so every computer connects without setup. A link saved on a computer (More › Planning Center setup) takes its place.
+const PCO_DEFAULT_URL='https://script.google.com/macros/s/AKfycbzNWgbGUxG5UO3kjDUN_SE_jKeOx6mcLJsuEhYphVoHEOYyW2Ps7u3BCwf2G_3_utDU/exec';
+function pcoURL(){const v=lsGet('ssb-pco-url');return v==='off'?'':(v||PCO_DEFAULT_URL)}
 async function pcoCall(body){
   const url=pcoURL();if(!url)throw new Error('Planning Center isn’t set up on this computer (More › Planning Center setup).');
   const r=await fetch(url,{method:'POST',body:JSON.stringify(body)}); // text/plain: no preflight
@@ -1143,7 +1145,7 @@ async function pcoCall(body){
 function shortDate(iso){const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
 function renderPco(){
   const pane=$('#pcoPane');if(!pcoURL()){pane.hidden=true;return}pane.hidden=false;
-  const opts=(pcoPlans||[]).map(p=>`<option value="${p.date}"${p.date===sermon.date?' selected':''}>${esc(shortDate(p.date)+' · '+(p.sermon?p.sermon.replace(/^[A-Za-z]+ \d{1,2}, \d{4}\s*[_–—-]\s*/,''):'no Teaching item yet')+(p.serviceType?' ('+p.serviceType+')':''))}</option>`).join('');
+  const opts=(pcoPlans||[]).map(p=>`<option value="${p.date}"${p.date===sermon.date?' selected':''}>${esc(shortDate(p.date)+' · '+(p.sermon?(p.sermon.replace(/^[A-Za-z]+ \d{1,2}, \d{4}\s*[_–—-]\s*/,'').trim()||'no title yet'):'no Teaching item yet')+(p.serviceType?' ('+p.serviceType+')':''))}</option>`).join('');
   pane.innerHTML=`<div class="pco-row"><h2 id="pcoPaneH">Planning Center</h2>
     <select id="pcoSunday" aria-label="Sunday in Planning Center">${pcoPlans?(opts||'<option value="">No upcoming plans</option>'):'<option value="">'+(pcoBusy==='plans'?'Loading Sundays…':'Sundays not loaded')+'</option>'}${pcoPlans&&!pcoPlans.some(p=>p.date===sermon.date)&&sermon.date?`<option value="${sermon.date}" selected>${esc(shortDate(sermon.date))} (the Sunday above)</option>`:''}</select>
     <button class="btn primary" type="button" id="pcoPull"${pcoBusy?' disabled':''}>${pcoBusy==='sermon'?'Pulling…':'Pull from Planning Center'}</button>
@@ -1188,7 +1190,7 @@ $('#pcoSave').addEventListener('click',async()=>{
   try{await pcoCall({action:'ping'});$('#pcoTest').textContent='✓ Connected';pcoPlans=null;renderPco();pcoLoadPlans()}
   catch(e){$('#pcoTest').textContent=e.message}
 });
-$('#pcoForget').addEventListener('click',()=>{localStorage.removeItem('ssb-pco-url');pcoPlans=null;pcoMsg='';$('#pcoUrl').value='';$('#pcoTest').textContent='Disconnected on this computer.';renderPco()});
+$('#pcoForget').addEventListener('click',()=>{lsSet('ssb-pco-url','off');pcoPlans=null;pcoMsg='';$('#pcoUrl').value='';$('#pcoTest').textContent='Disconnected on this computer.';renderPco()});
 function renderAll(){renderPco();renderGfx();renderLegend();renderScriptureBar();renderChecklist();renderBanner();renderNotesStatus()}
 function totals(){
   let slides=0,need=0;const by={};
